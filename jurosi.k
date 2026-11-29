@@ -2,7 +2,6 @@
 / Versão: 0.1: 04/03/2026: feita sem muito conhecimento de K
 /         0.2: 28/11/2026: validações de variáveis, parâmetros e cálculos; colocados maos `;`; definidores de elementos de arrays; melhorada impressão; melhorada precisão
 /        VERSÃO ITERATIVA: substituídas as funções recursivas por laços
-/ há um limite de 500 parcelas, após dá erro de pilha
 / alterar rGetPesoTotal, rJurosCompostos e rJurosSimples para permitir Tail Call Optimization (TCO) leva ~81% mais tempo
 
 / a precisão máxima

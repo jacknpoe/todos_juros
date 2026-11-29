@@ -4,6 +4,7 @@
 / há um limite de 500 parcelas, após dá erro de pilha
 / alterar rGetPesoTotal, rJurosCompostos e rJurosSimples para permitir Tail Call Optimization (TCO) leva ~81% mais tempo
 
+/ a precisão máxima
 \p 14
 
 / variáveis globais para simplificar as chamadas de função e inicialização

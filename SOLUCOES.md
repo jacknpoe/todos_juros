@@ -787,9 +787,10 @@ This is a list of links in this repository to solutions in different dialects, o
 [Juros_jython.py](Juros_jython.py)<br>
 [main_jython.py](main_jython.py)
 
-### K (04/03/2026) 🔧 ♻️ ✍️
+### K (04/03/2026) 🔧 ✍️
 
-[juros.k](juros.k)
+**iterativa / iterative:** [jurosi.k](jurosi.k)<br>
+**recursiva / recursive:** [juros.k](juros.k) + ♻️
 
 ### Kaya-BASIC (12/04/2026) 🚀
 

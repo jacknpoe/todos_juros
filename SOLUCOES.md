@@ -1840,7 +1840,7 @@ JavaScript: [juroswww.js](juroswww.js)
 
 ### YLISP (22/11/2026)
 
-**iterativa / iterative:** [jurosw.yl](jurosw.yl)<br>
+**iterativa / iterative:** [jurosi.yl](jurosi.yl)<br>
 **recursiva / recursive:** [juros.yl](juros.yl) + ♻️
 
 ### Yoix (27/03/2025)

@@ -5,6 +5,7 @@
 ;        0.4: 11/07/2026: corrigida / por quotient em (if (= iteracaoAtual 0) (quotient (+ minJuros maxJuros) 2.0)
 ;        0.5: 19/10/2026: escalável, recursões agora permitiriam Tail Call Optimization (TCO), mas ainda existem limites entre 3.000 e 7.000 parcelas
 ;        0.6: 27/11/2026: Composto t; validações de atributos, parâmetros e cálculos; + medJuros
+;        0.7: 02/12/2026: impressão dos resultados em ponto fixo (E-15)
 
 ; COMO RODAR E MEDIR:
 ; eisl -c
@@ -12,12 +13,12 @@
 ; (load "jurosILOS.o")
 ; (time (main))
 
-;; função açúcar que gera a lista de pagamentos
+; função açúcar que gera a lista de pagamentos
 (defun criaPagamentos (quantidade periodo)
   (_criaPagamentos quantidade (- quantidade 1) periodo nil)
 )
 
-;; função recursiva que gera a lista de pagamentos
+; função recursiva que gera a lista de pagamentos
 (defun _criaPagamentos (quantidade indice periodo acumulador)
   (if (< indice 0)
     acumulador
@@ -25,12 +26,12 @@
   )
 )
 
-;; função açúcar que gera a lista de pesos
+; função açúcar que gera a lista de pesos
 (defun criaPesos (quantidade)
   (_criaPesos (- quantidade 1) nil)
 )
 
-;; função recursiva que gera a lista de pesos
+; função recursiva que gera a lista de pesos
 (defun _criaPesos (indice acumulador)
   (if (< indice 0)
     acumulador
@@ -127,10 +128,16 @@
   )
 )
 
+; converte o valor para inteiro, deslocando a vírgula em digitos casas decimais
+(defun formata (valor digitos)
+  (truncate (* valor (expt 10 digitos)))
+)
+
 ; corpo do programa, chamar com (time (main)) para medir o tempo
 (defun main ()
-  ;; parâmetros do objeto, objeto e resultados das funções
-  (let* ((Quantidade 3)
+  ; parâmetros do objeto, objeto e resultados das funções
+  (let* ((Digitos 15)
+         (Quantidade 3)
          (Composto t)  ; t = true, nil = false
          (Periodo 30.0)
          (Pagamentos (criaPagamentos Quantidade Periodo))
@@ -140,13 +147,19 @@
          (acrescimoCalculado nil)
          (jurosCalculado nil))
 
-    ;; calcula e guarda os resultados das funções
+    ; calcula e guarda os resultados das funções
     (setq pesoTotal (getPesoTotal juros))
     (setq acrescimoCalculado (jurosParaAcrescimo juros 3.0))
     (setq jurosCalculado (acrescimoParaJuros juros acrescimoCalculado 15 65 50.0))
-  
-    (format (standard-output) "Peso total = ~G~%" pesoTotal)
-    (format (standard-output) "Acrescimo = ~G~%" acrescimoCalculado)
-    (format (standard-output) "Juros = ~G~%" jurosCalculado)
+
+    ; imprime os resultados
+    (format (standard-output) "Peso total = ~D(E-~D)~%" (formata pesoTotal Digitos) Digitos)
+    (format (standard-output) "Acrescimo = ~D(E-~D)~%" (formata acrescimoCalculado Digitos) Digitos)
+    (format (standard-output) "Juros = ~D(E-~D)~%" (formata jurosCalculado Digitos) Digitos)
+
+    ; como imprimia os resultados até 27/11/2026
+    ;; (format (standard-output) "Peso total = ~G~%" pesoTotal)
+    ;; (format (standard-output) "Acrescimo = ~G~%" acrescimoCalculado)
+    ;; (format (standard-output) "Juros = ~G~%" jurosCalculado)
   )
 )

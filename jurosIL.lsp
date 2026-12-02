@@ -5,6 +5,7 @@
 ;                         funções recursivas agora permitem Tail Call Optimization (TCO), mas o ganho é marginal, ainda não alcança 40.000 parcelas
 ;        0.4: 25/11/2026: Composto t
 ;        0.5: 27/11/2026: simplificado pesoTotal em acrescimoParaJuros; separadas variáveis de impressão
+;        0.6: 02/12/2026: impressão dos resultados em ponto fixo (E-15)
 
 ; COMO RODAR E MEDIR:
 ; eisl -c
@@ -116,12 +117,23 @@
   )
 )
 
+; converte o valor para inteiro, deslocando a vírgula em digitos casas decimais
+(defun formata (valor digitos)
+  (truncate (* valor (expt 10 digitos)))
+)
+
 ; calcula e guarda os resultados das funções
 (defglobal pesoTotal (getPesoTotal))
 (defglobal acrescimoCalculado (jurosParaAcrescimo 3.0))
 (defglobal jurosCalculado (acrescimoParaJuros acrescimoCalculado 15 100 50.0))
 
 ; imprime os resultados
-(format (standard-output) "Peso total = ~G~%" pesoTotal)
-(format (standard-output) "Acrescimo = ~G~%" acrescimoCalculado)
-(format (standard-output) "Juros = ~G~%" jurosCalculado)
+(defglobal Digitos 15)
+(format (standard-output) "Peso total = ~D(E-~D)~%" (formata pesoTotal Digitos) Digitos)
+(format (standard-output) "Acrescimo = ~D(E-~D)~%" (formata acrescimoCalculado Digitos) Digitos)
+(format (standard-output) "Juros = ~D(E-~D)~%" (formata jurosCalculado Digitos) Digitos)
+
+; como imprimia os resultados até 27/11/2026
+;; (format (standard-output) "Peso total = ~G~%" pesoTotal)
+;; (format (standard-output) "Acrescimo = ~G~%" acrescimoCalculado)
+;; (format (standard-output) "Juros = ~G~%" jurosCalculado)

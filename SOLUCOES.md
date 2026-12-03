@@ -828,7 +828,8 @@ This is a list of links in this repository to solutions in different dialects, o
 
 ### Lean (20/06/2024) ✍️
 
-[juros.lean](juros.lean)
+[juros.lean](juros.lean) + 🚀 ♻️ ➰
+[jurosi.lean](jurosi.lean)
 
 ### Liberty BASIC (12/04/2025)
 
@@ -1840,7 +1841,7 @@ JavaScript: [juroswww.js](juroswww.js)
 
 ### YLISP (22/11/2026)
 
-**iterativa / iterative:** [jurosi.yl](jurosi.yl)<br>
+**iterativa / iterative:** [jurosi.yl](juros.yl)<br>
 **recursiva / recursive:** [juros.yl](juros.yl) + ♻️
 
 ### Yoix (27/03/2025)

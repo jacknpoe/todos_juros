@@ -12,7 +12,7 @@ staload "libats/libc/SATS/math.sats"
 staload _ = "libats/libc/DATS/math.dats"
 
 // variáveis escalares globais, para simplificar as chamadas às funções
-val Quantidade : int = 300000
+val Quantidade : int = 3
 val Composto : bool = true
 val Periodo : double = 30.0
 

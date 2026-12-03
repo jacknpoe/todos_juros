@@ -2,6 +2,7 @@
 // Versão 0.1: 22/06/2026: versão feita sem muito conhecimento de ATS2
 //        0.2: 10/07/2026: simplificado cases de rJurosCompostos e rJurosSimples, de getPamentos para getPagamentos
 //        0.3: 15/08/2026: alteradas rGeraPagamentos, rGeraPesos, rGetPesoTotal, rJurosCompostos e rJurosSimples para propiciar Tail Call Optimization
+//        0.4: 03/12/2026: validados variáveis, argumentos e cálculos; tipadas variáveis que não estavam antes
 // COMPILAR COM: patscc -O3 -DATS_MEMALLOC_LIBC juros.dats -o juros -lm
 // a solução foi testada até 300.000 parcelas mas, ATÉ A VERSÃO 0.2, é necessário fazer ulimit -s 65536
 
@@ -59,8 +60,19 @@ fun rJurosSimples (juros : double, pagamentos : list0(double), pesos : list0(dou
 
 // função que calcula o acréscimo a partir dos juros e parcelas (com algum açúcar)
 fun jurosParaAcrescimo (juros : double) : double =
-    if Composto then (getPesoTotal() / rJurosCompostos(juros, Pagamentos, Pesos, 0.0) - 1.0) * 100.0
-                else (getPesoTotal() / rJurosSimples(juros, Pagamentos, Pesos, 0.0) - 1.0) * 100.0
+    let
+        val pesoTotal : double = getPesoTotal()
+    in
+        if Quantidade < 1 || Periodo <= 0.0 || juros <= 0.0 || pesoTotal <= 0.0 then 0.0
+            else let
+                val acumulador : double = ( if Composto
+                    then rJurosCompostos(juros, Pagamentos, Pesos, 0.0)
+                    else rJurosSimples(juros, Pagamentos, Pesos, 0.0) ) : double
+            in
+                if acumulador < 0.0 then 0.0
+                    else (pesoTotal / acumulador - 1.0) * 100.0
+            end
+    end
 
 // função recursiva que calcula os juros a partir do acréscimo e parcelas
 fun rAcrescimoParaJuros (acrescimo : double, minDiferenca : double, iteracao : int, minJuros : double, maxJuros : double, medJuros : double) : double =
@@ -71,14 +83,15 @@ fun rAcrescimoParaJuros (acrescimo : double, minDiferenca : double, iteracao : i
 
 // função açúcar que calcula o acréscimo a partir dos juros e parcelas
 fun acrescimoParaJuros (acrescimo : double, precisao : int, maxIteracoes : int, maxJuros : double ) : double =
-    rAcrescimoParaJuros (acrescimo, pow(0.1, g0int2float(precisao)), maxIteracoes, 0.0, maxJuros, maxJuros / 2.0)
+    if Quantidade < 1 || Periodo <= 0.0 || acrescimo <= 0.0 || precisao < 1 || maxIteracoes < 1 || maxJuros <= 0.0 || getPesoTotal() < 0.0  then 0.0
+        else rAcrescimoParaJuros (acrescimo, pow(0.1, g0int2float(precisao)), maxIteracoes, 0.0, maxJuros, maxJuros / 2.0)
 
 implement
 main0 () = {
     // calcula e guarda os resultados das funções
-    val pesoTotal = getPesoTotal()
-    val acrescimoCalculado = jurosParaAcrescimo(3.0)
-    val jurosCalculado = acrescimoParaJuros(acrescimoCalculado, 15, 65, 50.0)
+    val pesoTotal : double = getPesoTotal()
+    val acrescimoCalculado : double = jurosParaAcrescimo(3.0)
+    val jurosCalculado : double = acrescimoParaJuros(acrescimoCalculado, 15, 65, 50.0)
 
     // imprime os resultados (usando printf para ter 15 casas decimais)
     val _ = $extfcall(int, "printf", "Peso total = %.15f\n", pesoTotal)

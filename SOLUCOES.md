@@ -828,7 +828,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 ### Lean (20/06/2024) ✍️
 
-[juros.lean](juros.lean) + 🚀 ♻️ ➰
+[juros.lean](juros.lean) + 🚀 ♻️ ➰<br>
 [jurosi.lean](jurosi.lean)
 
 ### Liberty BASIC (12/04/2025)

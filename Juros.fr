@@ -1,7 +1,8 @@
 -- Cálculo dos juros, sendo que precisa de listas pra isso
 -- Versão 0.1: 15/02/2026: versão feita sem muito conhecimento de Frege a partir de Haskell
---        0.2: 12/10/2026: recursivas alteradas para permitir Tail Call Optimization (TCO), + variáveis em main e geradoras,
+--        0.2: 12/10/2026: recursivas alteradas para permitir Tail Call Optimization (TCO); variáveis em main e geradoras;
 --                         exp normalizada, saídas de recursão de exponenciais racionalizadas
+--        0.3: 04/12/2026: invertida ordem de pagamentos; retornada rGetPesoTotal agora TCO; tipadas variáveis em let; validações de variáveis, parâmetros e cálculos
 
 module Juros where
 import Data.List  -- listas: construção, decomposição, sum
@@ -45,7 +46,9 @@ rexpnat indice soma termo valor
 -- função que calcula a exponencial normalizada
 expnat :: Double -> Double
 expnat valor =
-  let ajuste = (floor (valor / ln2)).long
+  let ajuste :: Long
+      ajuste = (floor (valor / ln2)).long
+      x :: Double
       x = valor - fromIntegral ajuste * ln2
   in rexpnat 1.0 1.0 x x * powint 2.0 ajuste
 
@@ -57,7 +60,7 @@ power base expoente = expnat (expoente * lognat base)
 
 -- estrutura básica para simplificar as chamadas
 quantidade :: Int
-quantidade = 300000
+quantidade = 3
 composto :: Bool
 composto = True
 periodo :: Double
@@ -66,7 +69,7 @@ periodo = 30.0
 -- função recursiva TCO que monta a lista Pagamentos
 rCriaPagamentos :: Int -> [Double] -> [Double]
 rCriaPagamentos 0 acumulador = acumulador
-rCriaPagamentos indice acumulador = rCriaPagamentos (indice - 1) (fromIntegral indice * periodo : acumulador)
+rCriaPagamentos indice acumulador = rCriaPagamentos (indice - 1) (fromIntegral (quantidade + 1 - indice) * periodo : acumulador)
 
 -- função açúcar que monta a lista Pagamentos
 criaPagamentos :: [Double]
@@ -86,18 +89,23 @@ pagamentos = criaPagamentos
 pesos :: [Double]
 pesos = criaPesos
 
--- função que calcula a somatória de pesos
-getPesoTotal :: Double
-getPesoTotal = sum pesos
+-- função recursiva que calcula a somatória de pesos[]
+rGetPesoTotal :: [Double] -> Double -> Double
+rGetPesoTotal [] acumulador = acumulador
+rGetPesoTotal (h:t) acumulador = rGetPesoTotal t (acumulador + h)
 
--- função que calcula a soma do amortecimento de todas as parcelas para juros compostos
+-- função açúcar que calcula a somatória de Pesos[]
+getPesoTotal :: Double
+getPesoTotal = rGetPesoTotal pesos 0.0
+
+-- função que calcula a soma da amortização de todas as parcelas para juros compostos
 rJurosCompostos :: [Double] -> [Double] -> Double -> Double -> Double
 rJurosCompostos [] [] _ acumulador = acumulador
 rJurosCompostos [] (_:_) _ acumulador = acumulador
 rJurosCompostos (_:_) [] _ acumulador = acumulador
 rJurosCompostos (pagH:pagT) (pesH:pesT) juros acumulador = rJurosCompostos pagT pesT juros (pesH / power (1.0 + juros / 100.0) (pagH / periodo) + acumulador)
 
--- função que calcula a soma do amortecimento de todas as parcelas para juros simples
+-- função que calcula a soma da amortização de todas as parcelas para juros simples
 rJurosSimples :: [Double] -> [Double] -> Double -> Double -> Double
 rJurosSimples [] [] _ acumulador = acumulador
 rJurosSimples [] (_:_) _ acumulador = acumulador
@@ -106,22 +114,33 @@ rJurosSimples (pagH:pagT) (pesH:pesT) juros acumulador = rJurosSimples pagT pesT
 
 -- função que calcula o acréscimo a partir dos juros e dados comuns (como parcelas)
 jurosParaAcrescimo :: Double -> Double
-jurosParaAcrescimo juros
-  | composto = (getPesoTotal / (rJurosCompostos pagamentos pesos juros 0.0) - 1.0) * 100.0
-  | otherwise = (getPesoTotal / (rJurosSimples pagamentos pesos juros 0.0) - 1.0) * 100.0
+jurosParaAcrescimo juros =
+  let pesoTotal :: Double
+      pesoTotal = getPesoTotal
+  in
+    if (quantidade < 1) `oder` (periodo <= 0.0) `oder` (juros <= 0.0) `oder` (pesoTotal <= 0.0)
+      then 0.0
+      else let acumulador :: Double
+               acumulador = if composto
+                 then rJurosCompostos pagamentos pesos juros 0.0
+                 else rJurosSimples pagamentos pesos juros 0.0
+           in
+             if acumulador <= 0.0
+               then 0.0
+               else (pesoTotal / acumulador - 1.0) * 100.0
 
 -- função recursiva que calcula os juros a partir do acréscimo e dados comuns (como parcelas)
 rAcrescimoParaJuros :: Double -> Double -> Int -> Double -> Double -> Double -> Double
 rAcrescimoParaJuros acrescimo minDiferenca iteracaoAtual minJuros maxJuros medJuros
-  | iteracaoAtual == 0 = medJuros
-  | (maxJuros - minJuros) < minDiferenca = medJuros
+  | (iteracaoAtual == 0) `oder` ((maxJuros - minJuros) < minDiferenca) = medJuros
   | jurosParaAcrescimo medJuros < acrescimo = rAcrescimoParaJuros acrescimo minDiferenca (iteracaoAtual - 1) medJuros maxJuros ((medJuros + maxJuros) / 2.0)
   | otherwise = rAcrescimoParaJuros acrescimo minDiferenca (iteracaoAtual - 1) minJuros medJuros ((minJuros + medJuros) / 2.0)
 
 -- função açúcar que calcula os juros a partir do acréscimo e dados comuns (como parcelas)
-acrescimoParaJuros :: Double -> Long -> Int -> Double -> Double
-acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros =
-  rAcrescimoParaJuros acrescimo (powint 0.1 precisao) maxIteracoes 0.0 maxJuros (maxJuros / 2.0)
+acrescimoParaJuros :: Double -> Int -> Int -> Double -> Double
+acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros
+  | (quantidade < 1) `oder` (periodo <= 0.0) `oder` (acrescimo <= 0.0) `oder` (precisao < 1) `oder` (maxIteracoes < 1) `oder` (maxJuros <= 0.0) `oder` (getPesoTotal <= 0.0) = 0.0
+  | otherwise = rAcrescimoParaJuros acrescimo (powint 0.1 precisao.long) maxIteracoes 0.0 maxJuros (maxJuros / 2.0)
 
 -- testa as funções
 main _ = do

@@ -2,7 +2,7 @@
 -- Versão 0.1: 15/02/2026: versão feita sem muito conhecimento de Frege a partir de Haskell
 --        0.2: 12/10/2026: recursivas alteradas para permitir Tail Call Optimization (TCO); variáveis em main e geradoras;
 --                         exp normalizada, saídas de recursão de exponenciais racionalizadas
---        0.3: 04/12/2026: invertida ordem de pagamentos; retornada rGetPesoTotal agora TCO; tipadas variáveis em let; validações de variáveis, parâmetros e cálculos
+--        0.3: 04/12/2026: invertida ordem de pagamentos; retornada rGetPesoTotal, agora com TCO; tipadas variáveis em let; validações de variáveis, parâmetros e cálculos
 
 module Juros where
 import Data.List  -- listas: construção, decomposição, sum

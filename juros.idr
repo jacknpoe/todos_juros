@@ -3,8 +3,8 @@
 --        0.2: 08/08/2024: corrigidos comentários de versões
 --        0.3: 08/08/2026: solução escalabilizada e compatibilizada com Idris 1.3.4 e Idris 2
 --        0.4: 13/08/2026: reescritas as funções rGetPesoTotal, rJurosCompostos e rJurosSimples para permitir Tail Call Optimization (TCO),
---                         para isso, as chamadas recursivas passaram a ser as últimas operações executadas pelas funções
 --        0.5: 15/08/2026: reescritas as funções rGeraPagamentos e rGeraPesos para também permitir Tail Call Optimization (TCO)
+--        0.6: 05/12/2026: validações de variáveis, parâmetros e cálculos; invertida a ordem de pagamentos
 
 -- TESTES: os testes de benchmark de 300.000 parcelas foram realizados em um Debian 12 com 20 GB de memória RAM
 --         as medidas foram feitas depois da utilização do comando: ulimit -s 65536
@@ -38,12 +38,12 @@ jurosCalculado : Double
 
 -- função recursiva que cria a lista Pagamentos
 rGeraPagamentos : Int -> List Double -> List Double
-rGeraPagamentos indice acumulador = if indice < 1 then acumulador
-                                    else rGeraPagamentos (indice - 1) ((cast indice * periodo) :: acumulador)
+rGeraPagamentos indice acumulador = if indice > quantidade then acumulador
+                                    else rGeraPagamentos (indice + 1) ((cast indice * periodo) :: acumulador)
 
 -- função açúcar que cria a lista Pagamentos
 geraPagamentos : List Double
-geraPagamentos = rGeraPagamentos quantidade []
+geraPagamentos = rGeraPagamentos 1 []
 
 -- função recursiva que cria a lista Pesos
 rGeraPesos : Int -> List Double -> List Double
@@ -67,7 +67,7 @@ rGetPesoTotal (h::t) acumulador = rGetPesoTotal t (acumulador + h)
 getPesoTotal : Double
 getPesoTotal = rGetPesoTotal pesos 0.0
 
--- calcula a soma do amortecimento de todas as parcelas para juros compostos
+-- calcula a soma da amortização de todas as parcelas para juros compostos
 rJurosCompostos : List Double -> List Double -> Double -> Double -> Double
 rJurosCompostos [] (_ :: _) _ acumulador = acumulador
 rJurosCompostos (_ :: _) [] _ acumulador = acumulador
@@ -76,7 +76,7 @@ rJurosCompostos (paH::paT) (peH::peT) juros acumulador = rJurosCompostos paT peT
 -- a versão abaixo também funciona, mas só em Idris 1
 -- rJurosCompostos (paH::paT) (peH::peT) juros acumulador = rJurosCompostos paT peT juros (acumulador + peH / (Prelude.Doubles.pow (1.0 + juros / 100.0) (paH / periodo)))
 
--- calcula a soma do amortecimento de todas as parcelas para juros simples
+-- calcula a soma da amortização de todas as parcelas para juros simples
 rJurosSimples : List Double -> List Double -> Double -> Double -> Double
 rJurosSimples [] (_ :: _) _ acumulador = acumulador
 rJurosSimples (_ :: _) [] _ acumulador = acumulador
@@ -85,19 +85,30 @@ rJurosSimples (paH::paT) (peH::peT) juros acumulador = rJurosSimples paT peT jur
 
 -- calcula o acréscimo a partir dos juros e dados comuns (como parcelas)
 jurosParaAcrescimo : Double ->  Double
-jurosParaAcrescimo juros = if composto then (getPesoTotal / (rJurosCompostos pagamentos pesos juros 0.0) - 1.0) * 100.0
-                                       else (getPesoTotal / (rJurosSimples pagamentos pesos juros 0.0) - 1.0) * 100.0
+jurosParaAcrescimo juros = 
+    let
+        pesoTotal : Double = getPesoTotal
+    in
+        if (quantidade < 1) || (periodo <= 0.0) || (juros <= 0.0) || (pesoTotal <= 0.0) then 0.0
+            else let acumulador : Double  =
+                if composto then rJurosCompostos pagamentos pesos juros 0.0
+                            else rJurosSimples pagamentos pesos juros 0.0
+            in
+                if acumulador <= 0.0 then 0.0
+                                     else (pesoTotal / acumulador - 1.0) * 100.0
 
 -- função recursiva no lugar de um for que realmente calcula o acréscimo
 rAcrescimoParaJuros : Double -> Double -> Int -> Double -> Double -> Double -> Double
 rAcrescimoParaJuros acrescimo minDiferenca iteracaoAtual minJuros maxJuros medJuros =
-    if (iteracaoAtual == 0) || ((maxJuros - minJuros) < minDiferenca) then medJuros
-    else if jurosParaAcrescimo medJuros < acrescimo then rAcrescimoParaJuros acrescimo minDiferenca (iteracaoAtual - 1) medJuros maxJuros ((medJuros + maxJuros) / 2.0)
-         else rAcrescimoParaJuros acrescimo minDiferenca (iteracaoAtual - 1) minJuros medJuros ((minJuros + medJuros) / 2.0)
+    if (iteracaoAtual == 0) || ((maxJuros - minJuros) <= minDiferenca) then medJuros
+        else if jurosParaAcrescimo medJuros < acrescimo then rAcrescimoParaJuros acrescimo minDiferenca (iteracaoAtual - 1) medJuros maxJuros ((medJuros + maxJuros) / 2.0)
+             else rAcrescimoParaJuros acrescimo minDiferenca (iteracaoAtual - 1) minJuros medJuros ((minJuros + medJuros) / 2.0)
 
 -- açúcar que calcula os juros a partir do acréscimo e dados comuns (como parcelas)
 acrescimoParaJuros : Double -> Int -> Int -> Double -> Double
-acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros = rAcrescimoParaJuros acrescimo (Prelude.pow 0.1 (cast precisao)) maxIteracoes 0.0 maxJuros (maxJuros / 2.0)
+acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros =
+    if (quantidade < 1) || (periodo <= 0.0) || (acrescimo <= 0.0) || (precisao < 1) || (maxIteracoes < 1) || (maxJuros <= 0.0 ) || (getPesoTotal <= 0.0) then 0.0
+        else rAcrescimoParaJuros acrescimo (Prelude.pow 0.1 (cast precisao)) maxIteracoes 0.0 maxJuros (maxJuros / 2.0)
 -- as versões abaixo não rodam
 -- acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros = rAcrescimoParaJuros acrescimo (Prelude.Doubles.pow 0.1 (cast precisao)) maxIteracoes 0.0 maxJuros (maxJuros / 2.0)
 -- acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros = rAcrescimoParaJuros acrescimo (pow 0.1 (cast precisao)) maxIteracoes 0.0 maxJuros (maxJuros / 2.0)
@@ -105,7 +116,7 @@ acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros = rAcrescimoParaJuro
 -- calcula e guarda o resultado das funções
 pesoTotal = getPesoTotal
 acrescimoCalculado = jurosParaAcrescimo 3.0
-jurosCalculado = acrescimoParaJuros acrescimoCalculado 15 100 50.0
+jurosCalculado = acrescimoParaJuros acrescimoCalculado 15 65 50.0
 
 main : IO ()
 main = do

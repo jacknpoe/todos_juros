@@ -1,8 +1,9 @@
 // Cálculo dos juros, sendo que precisa de parcelas pra isso
 // Versão 0.1: 29/05/2026: feita sem muito conhecimento de Pure
 //        0.2: 10/10/2026: funções rGetPesoTotal, rJurosCompostos e rJurosSimples reescritas com acumuladores para permitir Tail Call Optimization (TCO)
+//        0.3: 05/12/2026: criação dinâmica das listas, incluindo inversão de pagamentos; validações de variáveis, parâmetros e cálculos
 // Rodou em um docker com Ubuntu 16.04.7 LTS e LLVM 3.5
-// DEPENDÊNCIAS: autoconf bison flex libgmp-dev libmpfr-dev libreadline-dev llvm-3.5-dev
+// DEPENDÊNCIAS (apt-get): autoconf bison flex libgmp-dev libmpfr-dev libreadline-dev llvm-3.5-dev
 // COMPILAR: cd /pure/pure   autoreconf -i   ./configure   make
 // CONFIGURAR: export PURELIB=./lib   export LD_LIBRARY_PATH=.
 // EXECUTAR: ./pure /caminho/<arq>.pure
@@ -11,12 +12,30 @@
 
 using system;
 
-// variáveis globais para simplificar os chamados às funções
-let Quantidade = 300000;
+// variáveis escalares globais para simplificar os chamados às funções
+let Quantidade = 3;
 let Composto = true;
 let Periodo = 30.0;
-let Pagamentos = map (Periodo*) (1..Quantidade);
-let Pesos = take Quantidade (cycle [1.0]);
+
+// função recursiva que cria a lista Pagamentos
+rCriaPagamentos indice acumulador = if indice > Quantidade
+    then acumulador
+    else rCriaPagamentos (indice + 1) (indice * Periodo : acumulador);
+
+// função açúcar que cria a lista Pagamentos
+criaPagamentos = rCriaPagamentos 1 [];
+
+// função recursiva que cria a lista Pesos
+rCriaPesos indice acumulador = if indice > Quantidade
+    then acumulador
+    else rCriaPesos (indice + 1) (1.0 : acumulador);
+
+// função açúcar que cria a lista Pesos
+criaPesos = rCriaPesos 1 [];
+
+// listas globais para simplificar os chamados às funções
+let Pagamentos = criaPagamentos;
+let Pesos = criaPesos;
 
 // função recursiva que retorna a somatória de Pesos[]
 rGetPesoTotal [] acumulador = acumulador;
@@ -33,21 +52,35 @@ rJurosCompostos (pagH:pagT) (pesH:pesT) juros acumulador = rJurosCompostos pagT 
 rJurosSimples [] [] juros acumulador = acumulador;
 rJurosSimples (pagH:pagT) (pesH:pesT) juros acumulador = rJurosSimples pagT pesT juros (pesH / (1.0 + juros / 100.0 * pagH / Periodo) + acumulador);
 
-// funcão que calcula o acréscimo a partir dos juros e parcelas (relativamente açúcar)
-jurosParaAcrescimo juros = if Composto
-    then ((getPesoTotal / rJurosCompostos Pagamentos Pesos juros 0.0) - 1.0) * 100
-    else ((getPesoTotal / rJurosSimples Pagamentos Pesos juros 0.0) - 1.0) * 100;
+// função que calcula o acréscimo a partir dos juros e parcelas
+jurosParaAcrescimo juros = 
+    if Quantidade < 1 || Periodo <= 0.0 || juros <= 0.0 || pesoTotal <= 0.0
+        then 0.0
+        else if acumulador <= 0.0
+                then 0.0
+                else (pesoTotal  / acumulador - 1.0) * 100
+            when
+                acumulador = if Composto
+                    then rJurosCompostos Pagamentos Pesos juros 0.0
+                    else rJurosSimples Pagamentos Pesos juros 0.0
+            end
+    when
+        pesoTotal = getPesoTotal
+    end;
 
 // função recursiva que calcula os juros a partir do acréscimo e parcelas
 rAcrescimoParaJuros acrescimo minDiferenca iteracao minJuros maxJuros medJuros =
-    if iteracao == 0 || maxJuros - minJuros < minDiferenca
-    then medJuros
-    else if jurosParaAcrescimo medJuros < acrescimo
-        then rAcrescimoParaJuros acrescimo minDiferenca (iteracao - 1) medJuros maxJuros ((medJuros + maxJuros) / 2.0)
-        else rAcrescimoParaJuros acrescimo minDiferenca (iteracao - 1) minJuros medJuros ((medJuros + minJuros) / 2.0);
+    if iteracao == 0 || maxJuros - minJuros <= minDiferenca
+        then medJuros
+        else if jurosParaAcrescimo medJuros < acrescimo
+            then rAcrescimoParaJuros acrescimo minDiferenca (iteracao - 1) medJuros maxJuros ((medJuros + maxJuros) / 2.0)
+            else rAcrescimoParaJuros acrescimo minDiferenca (iteracao - 1) minJuros medJuros ((medJuros + minJuros) / 2.0);
 
 // função açúcar que calcula os juros a partir do acréscimo e parcelas
-acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros = rAcrescimoParaJuros acrescimo (0.1 ^ precisao) maxIteracoes 0.0 maxJuros (maxJuros / 2.0);
+acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros =
+    if Quantidade < 1 || Periodo <= 0.0 || acrescimo <= 0.0 || precisao < 1 || maxIteracoes < 1 || maxJuros <= 0.0 || getPesoTotal <= 0.0
+        then 0.0
+        else rAcrescimoParaJuros acrescimo (0.1 ^ precisao) maxIteracoes 0.0 maxJuros (maxJuros / 2.0);
 
 // calcula e guarda os resultados
 let pesoTotal = getPesoTotal;

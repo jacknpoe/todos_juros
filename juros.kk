@@ -86,7 +86,7 @@ fun acrescimoParaJuros(pagamentos: list<float64>, pesos: list<float64>, acrescim
     else rAcrescimoParaJuros(pagamentos, pesos, acrescimo, pow(0.1, precisao.float64), maxIteracoes, 0.0, maxJuros, maxJuros / 2.0)
 }
 
-fun main() {
+fun main(): io () {
   // listas que, infelizmente, só podem ser declaradas dentro de main, inicializadas dinamicamente
   val pagamentos: list<float64> = criaPagamentos()
   val pesos: list<float64> = criaPesos()

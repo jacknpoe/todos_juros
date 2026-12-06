@@ -4,7 +4,7 @@
 \\        0.3: 09/10/2026: versão mista, que usa TCO nas funções rJurosCompostos e rJurosSimples para reduzir o risco de estouro de pilha 🤞
 \\                         TCO não se traduziu em melhor performance (quase o contrário) mas, de acordo com a documentação, deve ser seguro para a pilha
 \\                         conds foram trocados por ifs, por performance (embora influencie pouco) e semântica; tc - desativa verificação de tipos
-\\ CONDIÇÕES: não informe números negativos fora da realidade, a solução será correta dentro do domínio do problema
+\\        0.4: 06/12/2026: validações de variáveis, parâmetros e cálculos
 
 \\ ############### FUNÇÕES FORA DO DOMÍNIO DO PROBLEMA, IMPLEMENTAM EXPONENCIAÇÕES ###############
 
@@ -87,9 +87,20 @@
 
 \\ função que calcula o acréscimo a partir dos juros e parcelas (com uma pitada de açúcar)
 (define jurosParaAcrescimo Juros ->
-    (if (value *Composto*) 
-        (* (- (/ (getPesoTotal) (rJurosCompostos Juros (value *Pagamentos*) (value *Pesos*) 0.0)) 1.0) 100.0)
-        (* (- (/ (getPesoTotal) (rJurosSimples Juros (value *Pagamentos*) (value *Pesos*) 0.0)) 1.0) 100.0)
+    (let pesoTotal (getPesoTotal)
+        (if (or (< (value *Quantidade*) 1) (<= (value *Periodo*) 0.0) (<= Juros 0.0) (<= pesoTotal 0.0))
+            0.0
+            (let acumulador
+                (if (value *Composto*) 
+                    (rJurosCompostos Juros (value *Pagamentos*) (value *Pesos*) 0.0)
+                    (rJurosSimples Juros (value *Pagamentos*) (value *Pesos*) 0.0)
+                )
+                (if (<= acumulador 0.0)
+                    0.0
+                    (* (- (/ pesoTotal acumulador) 1.0) 100.0)
+                )
+            )
+        )
     )
 )
 
@@ -105,14 +116,17 @@
 
 \\ função açúcar que calcula os juros a partir do acréscimo e parcelas
 (define acrescimoParaJuros Acrescimo Precisao MaxIteracoes MaxJuros ->
-    (rAcrescimoParaJuros Acrescimo (powint 0.1 Precisao) MaxIteracoes 0.0 MaxJuros (/ MaxJuros 2.0))
+    (if (or (< (value *Quantidade*) 1) (<= (value *Periodo*) 0.0) (<= Acrescimo 0.0) (< Precisao 1) (< MaxIteracoes 1) (<= MaxJuros 0.0) (<= (getPesoTotal) 0.0))
+        0.0
+        (rAcrescimoParaJuros Acrescimo (powint 0.1 Precisao) MaxIteracoes 0.0 MaxJuros (/ MaxJuros 2.0))
+    )
 )
 
 \\ função main de testes
 (define main ->
     (do
-        \\ variáveis globais escalares para simplificar as chamadas às funções
-        (set *Quantidade* 3000)
+        \\ variáveis escalares globais para simplificar as chamadas às funções
+        (set *Quantidade* 3)
         (set *Composto* true)
         (set *Periodo* 30.0)
 

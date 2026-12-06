@@ -1,6 +1,7 @@
 # Calcula o acréscimo a partir dos juros e os juros a partir do acréscimo
 # Versão: 0.1: 18/03/2026: feita sem muito conhecimento de Roc
 #         0.2: 20/08/2026: versão com head/tail e permitindo Tail Call Optimization
+#         0.3: 06/12/2026: validações de variáveis, parâmetros e cálculos
 # compilável (por causa de Num.log em Num.pow, aparentemente) apenas com a opção --linker legacy
 # a versão do compilador é a alpha4 disponível em https://github.com/roc-lang/roc/releases
 
@@ -56,7 +57,7 @@ rGetPesoTotal = |lista, acumulador|
 getPesoTotal : U64 -> F64
 getPesoTotal = |_| rGetPesoTotal(pesos, 0.0)
 
-# função recursiva que calcula o acumulado do amortecimento dos juros compostos
+# função recursiva que calcula o acumulado da amortização dos juros compostos
 rJurosCompostos : F64, List F64, List F64, F64 -> F64
 rJurosCompostos = |juros, pag, pes, acumulador|
     when (pag, pes) is
@@ -65,8 +66,7 @@ rJurosCompostos = |juros, pag, pes, acumulador|
         ([], [_, ..]) -> acumulador
         ([hPag, .. as tPag], [hPes, .. as tPes]) -> rJurosCompostos(juros, tPag, tPes, acumulador + hPes / Num.pow(1.0 + juros / 100.0, hPag / periodo))
 
-# função recursiva que calcula o acumulado do amortecimento dos juros simples
-# função recursiva que calcula o acumulado do amortecimento dos juros compostos
+# função recursiva que calcula o acumulado da amortização dos juros simples
 rJurosSimples : F64, List F64, List F64, F64 -> F64
 rJurosSimples = |juros, pag, pes, acumulador|
     when (pag, pes) is
@@ -78,15 +78,23 @@ rJurosSimples = |juros, pag, pes, acumulador|
 # função açúcar que calcula o acréscimo a partir dos juros e parcelas
 jurosParaAcrescimo : F64 -> F64
 jurosParaAcrescimo = |juros|
-    if composto then
-        (getPesoTotal(0) / rJurosCompostos(juros, pagamentos, pesos, 0.0) - 1.0) * 100.0
+    lPesoTotal = getPesoTotal(0)
+    if quantidade < 1 || periodo <= 0.0 || juros <= 0.0 || lPesoTotal <= 0.0 then
+        0.0
     else
-        (getPesoTotal(0) / rJurosSimples(juros, pagamentos, pesos, 0.0) - 1.0) * 100.0
+        acumulador = if composto then
+            rJurosCompostos(juros, pagamentos, pesos, 0.0)
+        else
+            rJurosSimples(juros, pagamentos, pesos, 0.0)
+        if acumulador <= 0.0 then
+            0.0
+        else
+            (lPesoTotal / acumulador - 1.0) * 100.0
 
 # função recursiva que calcula os juros a partir do acréscimo e parcelas
 rAcrescimoParaJuros : F64, F64, U64, F64, F64, F64 -> F64
 rAcrescimoParaJuros = |acrescimo, minDiferenca, iteracaoAtual, minJuros, maxJuros, medJuros|
-    if iteracaoAtual < 1 || maxJuros - minJuros < minDiferenca then
+    if iteracaoAtual < 1 || maxJuros - minJuros <= minDiferenca then
         medJuros
     else
         if jurosParaAcrescimo(medJuros) < acrescimo then
@@ -97,9 +105,12 @@ rAcrescimoParaJuros = |acrescimo, minDiferenca, iteracaoAtual, minJuros, maxJuro
 # função açúcar que calcula os juros a partir do acréscimo e parcelas
 acrescimoParaJuros : F64, U64, U64, F64 -> F64
 acrescimoParaJuros = |acrescimo, precisao, maxIteracoes, maxJuros|
-    rAcrescimoParaJuros(acrescimo, Num.pow(0.1, Num.to_f64(precisao)), maxIteracoes, 0.0, maxJuros,maxJuros / 2.0)
+    if quantidade < 1 || periodo <= 0.0 || acrescimo <= 0.0 || precisao < 1 || maxIteracoes < 1 || maxJuros <= 0.0 || getPesoTotal(0) <= 0.0 then
+        0.0
+    else
+        rAcrescimoParaJuros(acrescimo, Num.pow(0.1, Num.to_f64(precisao)), maxIteracoes, 0.0, maxJuros,maxJuros / 2.0)
 
-# definição das "varíaveis" dos retornos das funções
+# definição das varíaveis dos retornos das funções
 pesoTotal : F64
 pesoTotal = getPesoTotal(0)  # 0 = foo
 acrescimoCalculado : F64

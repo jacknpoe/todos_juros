@@ -6,14 +6,16 @@
 !        0.4: 24/10/2026: usando a ideia de lets encadeados do chatGPT e com o retorno de tuplas do Google; veja que ele não executa as funções realmente três vezes
 !                         a avaliação preguiçosa de Hope é tão... preguiçosa, que a impressão chega a ser feita em partes
 !                         com essa forma de execução, pode se alterar cada parâmetro dos testes em um só lugar
+!        0.5: 08/12/2026: composto truval; criaPagamentos e criaPesos sem casos especiais e invertidos; validações de variáveis, parâmetros e cálculos
+!                         criadas variáveis para que os parâmetros `resultados` sejam mais legíveis
 
 ! cria uma lista de pagamentos (original)
-dec criaPagamentos : num # num -> list (num);
---- criaPagamentos (indice, periodo) <= if indice = 1 then [30.0] else (indice * periodo) :: criaPagamentos (indice - 1, periodo);
+dec criaPagamentos : num # num # num -> list (num);
+--- criaPagamentos (quantidade, indice, periodo) <= if indice > quantidade then [] else (indice * periodo) :: criaPagamentos (quantidade, indice + 1, periodo);
 
 ! cria uma lista de pesos (original)
-dec criaPesos : num -> list (num);
---- criaPesos (indice) <= if indice = 1 then [1.0] else 1.0 :: criaPesos (indice-1);
+dec criaPesos : num # num -> list (num);
+--- criaPesos (quantidade, indice) <= if indice > quantidade then [] else 1.0 :: criaPesos (quantidade, indice + 1);
 
 ! calcula a somatória dos elementos na lista de pesos (original)
 dec getPesoTotal : list (num) -> num;
@@ -31,33 +33,51 @@ dec rJurosSimples : num # list (num) # list (num) # num -> num;
 --- rJurosSimples (periodo, nil, nil, juros) <= 0.0;
 
 ! calcula o acréscimo a partir dos juros e parcelas (original)
-dec jurosParaAcrescimo : num # num # list (num) # list (num) # num -> num;
+dec jurosParaAcrescimo : truval # num # list (num) # list (num) # num -> num;
 --- jurosParaAcrescimo (composto, periodo, pagamentos, pesos, juros) <=
-        if composto = 1 then (getPesoTotal (pesos) / rJurosCompostos (periodo, pagamentos, pesos, juros) - 1.0) * 100.0
-                        else (getPesoTotal (pesos) / rJurosSimples (periodo, pagamentos, pesos, juros) - 1.0) * 100.0;
+    let pesoTotal == getPesoTotal (pesos) in
+    let acumulador == if composto then rJurosCompostos (periodo, pagamentos, pesos, juros)
+                                  else rJurosSimples (periodo, pagamentos, pesos, juros)
+    in
+        if periodo =< 0.0 or juros =< 0.0 or pesoTotal =< 0.0 then 0.0
+            else if acumulador =< 0.0 then 0.0
+                                      else (pesoTotal / acumulador - 1.0) * 100.0;
 
 ! parte recursiva que calcula os juros a partir do acréscimo e parcelas (original)
-dec rAcrescimoParaJuros : num # num # list (num) # list (num) # num # num # num # num # num # num -> num;
---- rAcrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimo, mindiferenca, iteracaoatual, minjuros, maxjuros, medjuros) <=
-    if iteracaoatual = 0 or maxjuros - minjuros < mindiferenca then medjuros
-    else if jurosParaAcrescimo (composto, periodo, pagamentos, pesos, medjuros) < acrescimo
-        then rAcrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimo, mindiferenca, iteracaoatual - 1, medjuros, maxjuros, (medjuros + maxjuros) / 2.0)
-        else rAcrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimo, mindiferenca, iteracaoatual - 1, minjuros, medjuros, (minjuros + medjuros) / 2.0);
+dec rAcrescimoParaJuros : truval # num # list (num) # list (num) # num # num # num # num # num # num -> num;
+--- rAcrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimo, minDiferenca, iteracaoAtual, minJuros, maxJuros, medJuros) <=
+    if iteracaoAtual = 0 or maxJuros - minJuros =< minDiferenca then medJuros
+    else if jurosParaAcrescimo (composto, periodo, pagamentos, pesos, medJuros) < acrescimo
+        then rAcrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimo, minDiferenca, iteracaoAtual - 1, medJuros, maxJuros, (medJuros + maxJuros) / 2.0)
+        else rAcrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimo, minDiferenca, iteracaoAtual - 1, minJuros, medJuros, (minJuros + medJuros) / 2.0);
 
 ! parte açúcar que calcula os juros a partir do acréscimo e parcelas (original)
-dec acrescimoParaJuros : num # num # list (num) # list (num) # num # num # num # num -> num;
---- acrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimo, precisao, maxiteracoes, maxjuros) <=
-    rAcrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimo, pow(0.1, precisao), maxiteracoes, 0.0, maxjuros,  maxjuros / 2.0);
+dec acrescimoParaJuros : truval # num # list (num) # list (num) # num # num # num # num -> num;
+--- acrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimo, precisao, maxIteracoes, maxJuros) <=
+    if periodo =< 0.0 or acrescimo =< 0.0 or precisao < 1 or maxIteracoes < 1 or maxJuros =< 0.0 or getPesoTotal (pesos) =< 0.0 then 0.0
+        else rAcrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimo, pow(0.1, precisao), maxIteracoes, 0.0, maxJuros,  maxJuros / 2.0);
 
 ! bloco de cálculo de escopo Único: Retorna list(num) para evitar problemas com tuplas estritas
-dec calcula : num # num # num # num # num # num # num -> list (num);
+dec calcula : num # truval # num # num # num # num # num -> list (num);
 --- calcula (quantidade, composto, periodo, jurosBase, precisao, maxIteracoes, maxJuros) <=
-    let pagamentos == criaPagamentos (quantidade, periodo) in
-    let pesos == criaPesos (quantidade) in
+    let pagamentos == criaPagamentos (quantidade, 1, periodo) in
+    let pesos == criaPesos (quantidade, 1) in
     let pesoTotal == getPesoTotal (pesos) in
     let acrescimoCalculado  == jurosParaAcrescimo (composto, periodo, pagamentos, pesos, jurosBase) in
     let jurosCalculado  == acrescimoParaJuros (composto, periodo, pagamentos, pesos, acrescimoCalculado, precisao, maxIteracoes, maxJuros) in
     [ pesoTotal, acrescimoCalculado, jurosCalculado ];
+
+! armazena a lista de resultados gerada executando EXATAMENTE UMA VEZ
+dec resultados : list (num);
+--- resultados <= 
+    let quantidade == 3 in
+    let composto == true in
+    let periodo == 30.0 in
+    let juros == 3.0 in
+    let precisao == 15 in
+    let maxIteracoes == 65 in
+    let maxJuros == 50.0 in
+    calcula (quantidade, composto, periodo, juros, precisao, maxIteracoes, maxJuros);
 
 ! funções que extraem elementos da lista sem recomputar as listas originais
 dec ePesoTotal : list (num) -> num;
@@ -68,10 +88,6 @@ dec eAcrescimo : list (num) -> num;
 
 dec eJuros : list( num) -> num;
 --- eJuros (h1::h2::h3::t) <= h3;
-
-! armazena a lista de resultados gerada executando EXATAMENTE UMA VEZ
-dec resultados : list (num);
---- resultados <= calcula (3, 1, 30.0, 3.0, 15, 65, 50.0);
 
 ! imprime os resultados
 write( "Peso total = ");

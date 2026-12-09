@@ -7,7 +7,7 @@
 ;;                         adicionado parâmetro medJuros ;; listas escaláveis criadas dinamicamente; variáveis resultado; melhorias no layout das impressões;
 ;;                         retirados return-from; let para variáveis locais; alteradas funções recursivas para permitir Tail Call Optimization (TCO); + declaim
 
-(declaim (optimize (speed 3) (safety 0) (debug 0) (space 0) (compilation-speed 0)))
+;; (declaim (optimize (speed 3) (safety 0) (debug 0) (space 0) (compilation-speed 0)))  ;; use in SBCL
 
 ;; variáveis escalares globais para simplificar chamadas
 (defvar Quantidade 3)

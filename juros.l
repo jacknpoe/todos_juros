@@ -44,7 +44,7 @@
   (_getPesoTotal Pesos 0.0)
 )
 
-;; função recursiva que calcula a somat?ria de Pesos
+;; função recursiva que calcula a somatória de Pesos
 (defun _getPesoTotal (pesos acumulador)
   (if (null pesos)
     acumulador

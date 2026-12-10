@@ -3,10 +3,10 @@
 ;;        0.2: 17/05/2024: versão com os ifs que retornam 0.0 na mesma linha (+ getPesoTotal)
 ;;        0.3: 17/05/2024: versão com vetores no lugar de listas
 ;;        0.4: 17/05/2024: dec no lugar de - 1
-;;        0.5: 15/11/2024: melhorias nos comentários; trocados vetores por arrays escaláveis dimanicamente preenchidos; removidos casos especiais
+;;        0.5: 15/11/2026: melhorias nos comentários; trocados vetores por arrays escaláveis dimanicamente preenchidos; removidos casos especiais
 ;;                         validados variáveis, parâmetros e cálculos; variáveis antes de imprimir evitando recálculo
 ;;                         funções recursivas alteradas para permitirem Tail Call Optimization (TCO)
-;;        0.6: 17/11/2024: funções recursivas convertidas para usar `recur` (trocados nomes das funções nas recursões por `recur`): sugestão ChatGPT
+;;        0.6: 17/11/2026: funções recursivas convertidas para usar `recur` (trocados nomes das funções nas recursões por `recur`): sugestão ChatGPT
 
 ;; namespace
 (ns jacknpoe.juros (:gen-class))

@@ -1,74 +1,126 @@
-; Calculo do juros, sendo que precisa de arrays pra isso
-; Versao 0.1: 13/02/2025: versao sem muito conhecimento de AutoLisp
+; Calculo do juros, sendo que precisa de listas pra isso
+; Versao 0.1: 13/02/2025: versao sem muito conhecimento de AutoLISP
 ;        0.2: 07/03/2025: na linha 48 verificado se iteracaoAtual = 0
-; AVISO: algumas verificacoes foram retiradas, entao os calculos sao indefinidos para valores incorretos
+;        0.3: 09/12/2026: adaptado de EusLisp; validações de variáveis, parâmetros e cálculos; car e cdr no lugar de nth;
+;                         geradoras de listas dinâmicas; melhorias dos comentários; Composto T
 
-; variaveis
-(setq Quantidade 3 Composto 1 Periodo 30.0 Pagamentos (list 30.0 60.0 90.0) Pesos (list 1.0 1.0 1.0))
+; inicializa as variáveis escalares globais
+(setq Quantidade 3)
+(setq Composto T)  ; T = true; nil=  false
+(setq Periodo 30.0)
 
-; funcao recursiva no lugar de um for com acumulador que realmente calcula a somatoria de Pesos[]
-(defun _gPeso (valor)
-  (if (= valor 0)
-    (nth 0 Pesos)
-    (+ (nth valor Pesos) (_gPeso(- valor 1)))
+; função recursiva que gera a lista de pagamentos (não TCO)
+(defun _criaPagamentos (indice)
+  (if (> indice Quantidade)
+    '()
+    (cons (* indice Periodo) (_criaPagamentos (+ indice 1)))
   )
 )
 
-; calcula a somatoria de Pesos[]
-(defun gPeso ()
-  (_gPeso (- Quantidade 1))
+; função açúcar que gera a lista de pagamentos
+(defun criaPagamentos ()
+  (_criaPagamentos 1)
 )
 
-; calcula a soma do amortecimento de todas as parcelas para juros compostos
-(defun _compostos (valor juros)
-  (if (= valor 0)
-    (/ (nth 0 Pesos) (expt (+ 1.0 (/ juros 100.0)) (/ (nth 0 Pagamentos) Periodo)))
-    (+ (/ (nth valor Pesos) (expt (+ 1.0 (/ juros 100.0)) (/ (nth valor Pagamentos) Periodo))) (_compostos (- valor 1) juros))
+; função recursiva que gera a lista de pesos (não TCO)
+(defun _criaPesos (indice)
+  (if (> indice Quantidade)
+    '()
+    (cons 1.0 (_criaPesos (+ indice 1)))
   )
 )
 
-; calcula a soma do amortecimento de todas as parcelas para juros simples
-(defun _simples (valor juros)
-  (if (= valor 0)
-    (/ (nth 0 Pesos) (+ 1.0 (* (/ juros 100.0) (/ (nth 0 Pagamentos) Periodo))))
-    (+ (/ (nth valor Pesos) (+ 1.0 (* (/ juros 100.0) (/ (nth valor Pagamentos) Periodo)))) (_simples (- valor 1) juros))
+; função açúcar que gera a lista de pesos
+(defun criaPesos ()
+  (_criaPesos 1)
+)
+
+; inicializa as variáveis listas globais
+(setq Pagamentos (criaPagamentos))
+(setq Pesos (criaPesos))
+
+; função recursiva que calcula a somatória de Pesos (não TCO)
+(defun _getPesoTotal (pesos)
+  (if (null pesos)
+    0.0
+    (+ (car pesos) (_getPesoTotal (cdr pesos)))
   )
 )
 
-; calcula o acrescimo a partir dos juros e dados comuns (como parcelas)
-(defun dJuros (juros)
-  (if (= Composto 1)
-    (* (- (/ (gPeso) (_compostos (- Quantidade 1) juros)) 1.0) 100.0)
-    (* (- (/ (gPeso) (_simples (- Quantidade 1) juros)) 1.0) 100.0)
+; função açúcar que calcula a somatória de Pesos
+(defun getPesoTotal ()
+  (_getPesoTotal Pesos)
+)
+
+; função que calcula a soma da amortização de todas as parcelas para juros compostos (não TCO)
+(defun _jurosCompostos (juros pagamentos pesos)
+  (if (null pesos)
+    0.0
+    (+ (/ (car pesos) (expt (+ 1.0 (/ juros 100.0)) (/ (car pagamentos) Periodo)))
+       (_jurosCompostos juros (cdr pagamentos) (cdr pesos))
+    )
   )
 )
 
-; funcao recursiva no lugar de um for que realmente calcula os juros
-(defun _pJuros (acrescimo minDiferenca iteracaoAtual minJuros maxJuros)
-  (if (< (- maxJuros minJuros) minDiferenca)
-    (/ (+ minJuros maxJuros) 2.0)
-    (if (= iteracaoAtual 0)
-      (/ (+ minJuros maxJuros) 2.0)
-      (if (< (jurosParaAcrescimo (/ (+ minJuros maxJuros) 2.0)) acrescimo)
-        (_pJuros acrescimo minDiferenca (- iteracaoAtual 1) (/ (+ minJuros maxJuros) 2.0) maxJuros)
-        (_pJuros acrescimo minDiferenca (- iteracaoAtual 1) minJuros (/ (+ minJuros maxJuros) 2.0))
+; função que calcula a soma da amortização de todas as parcelas para juros simples (não TCO)
+(defun _jurosSimples (juros pagamentos pesos)
+  (if (null pesos)
+    0.0
+    (+ (/ (car pesos) (+ 1.0 (* (/ juros 100.0) (/ (car pagamentos) Periodo))))
+       (_jurosSimples juros (cdr pagamentos) (cdr pesos))
+    )
+  )
+)
+
+; função que calcula o acréscimo a partir dos juros e dados comuns
+(defun jurosParaAcrescimo (juros / pesoTotal acumulador)
+  (setq pesoTotal (getPesoTotal))
+  (if (or (< Quantidade 1) (<= Periodo 0.0) (<= juros 0.0) (<= pesoTotal 0.0))
+    0.0
+    (progn
+      (setq acumulador
+        (if Composto
+          (_jurosCompostos juros Pagamentos Pesos)
+          (_jurosSimples juros Pagamentos Pesos)
+        )
+      )
+      (if (<= acumulador 0.0)
+        0.0
+        (* (- (/ pesoTotal acumulador) 1.0) 100.0)
       )
     )
   )
 )
 
-; calcula os juros a partir do acrescimo e dados comuns (como parcelas)
-(defun pJuros (acrescimo precisao maxIteracoes maxJuros)
-  (_pJuros acrescimo (expt 0.1 precisao) maxIteracoes 0.0 maxJuros)
+; função recursiva que calcula os juros a partir do acréscimo e dados comuns (como parcelas)
+(defun _acrescimoParaJuros (acrescimo minDiferenca iteracaoAtual minJuros maxJuros medJuros)
+  (if (or (<= (- maxJuros minJuros) minDiferenca) (= iteracaoAtual 0))
+    medJuros
+    (if (< (jurosParaAcrescimo medJuros) acrescimo)
+      (_acrescimoParaJuros acrescimo minDiferenca (- iteracaoAtual 1) medJuros maxJuros (/ (+ medJuros maxJuros) 2.0))
+      (_acrescimoParaJuros acrescimo minDiferenca (- iteracaoAtual 1) minJuros medJuros (/ (+ minJuros medJuros) 2.0))
+    )
+  )
+)
+
+; função açúcar que calcula os juros a partir do acréscimo e dados comuns (como parcelas)
+(defun acrescimoParaJuros (acrescimo precisao maxIteracoes maxJuros)
+  (if (or (< Quantidade 1) (<= Periodo 0.0) (<= acrescimo 0.0) (< precisao 1) (< maxIteracoes 1) (<= maxJuros 0.0) (<= (getPesoTotal) 0.0))
+    0.0
+    (_acrescimoParaJuros acrescimo (expt 0.1 precisao) maxIteracoes 0.0 maxJuros (/ maxJuros 2.0))
+  )
 )
 
 ; testes
-(defun c:TestaJuros (/ pesoC acrescimoC jurosC)
-  (setq pesoC (gPeso))
-  (princ (strcat "\nPeso total = " (rtos pesoC 2 15)))
-  (setq acrescimoC (dJuros 3.0))
-  (princ (strcat ", Acrescimo = " (rtos acrescimoC 2 15)))
-  (setq jurosC (pJuros acrescimoC 15 100 50.0))
-  (princ (strcat ", Juros = " (rtos jurosC 2 15) "\n"))
+(defun c:TestaJuros (/ pesoCalculado acrescimoCalculado jurosCalculado)
+  ; calcula e guarda os resultados das funções
+  (setq pesoCalculado (getPesoTotal))
+  (setq acrescimoCalculado (jurosParaAcrescimo 3.0))
+  (setq jurosCalculado (acrescimoParaJuros acrescimoCalculado 15 65 50.0))
+
+  ; imprime os resultados
+  (princ (strcat "\nPeso total = " (rtos pesoCalculado 2 15)))
+  (princ (strcat ", Acrescimo = " (rtos acrescimoCalculado 2 15)))
+  (princ (strcat ", Juros = " (rtos jurosCalculado 2 15) "\n"))
   (princ)
 )

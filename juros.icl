@@ -12,7 +12,7 @@ import StdEnv
 
 // variáveis escalares globais para simplificar as chamadas
 quantidade :: Int
-quantidade = 300000
+quantidade = 3
 composto :: Bool
 composto = True
 periodo :: Real

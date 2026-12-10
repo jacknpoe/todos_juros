@@ -5,7 +5,7 @@
                             validações de variáveis, parâmetros e cálculos; corrigidas funções açúcares que estavam como variáveis *)
 
 (** valores para simplificar as chamadas *)
-let quantidade : int = 300000 ;;
+let quantidade : int = 3 ;;
 let composto = true ;;
 let periodo = 30.0 ;;
 let pagamentos = Array.make quantidade 0.0 ;;

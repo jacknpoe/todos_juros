@@ -1,6 +1,6 @@
 ; Cálculo dos juros, sendo que precisa de parcelas pra isso
 ; Versão 0.1: 01/02/2026: versão feita sem muito conhecimento de Fennel, com 80% da matemática retirada de newLISP
-;        0.2: 13/02/2026: alteradas _getPesoTotal, _jurosCompostos e _jurosSimples para permitir Tail Call Optimization (TCO), o for foi trocado por recursão
+;        0.2: 13/10/2026: alteradas _getPesoTotal, _jurosCompostos e _jurosSimples para permitir Tail Call Optimization (TCO), o for foi trocado por recursão
 ;        0.3: 27/11/2026: validações de variáveis, parâmetros e cálculos; correção de _jurosSimples de parêntes que fechada depois de juros e foi para o final
 
 ; variáveis globais para simplificar as chamadas de métodos

@@ -8,7 +8,7 @@
 \p 14
 
 / variáveis globais para simplificar as chamadas de função e inicialização
-Quantidade: 300000;
+Quantidade: 3;
 Composto: 1;  / 1 = true, 0 = false
 Periodo: 30.0;
 Pagamentos: Quantidade # 0.0;

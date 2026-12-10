@@ -65,7 +65,7 @@ struct Juros:
 
 def main():
     # variáveis usadas na criação de juros
-    var Quantidade: Int32 = 300000
+    var Quantidade: Int32 = 3
     var Composto: Bool = True
     var Periodo: Float64 = 30.0
 

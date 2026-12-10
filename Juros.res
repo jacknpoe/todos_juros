@@ -5,7 +5,7 @@
 //                         funções recursivas agora permitem Tail Call Optimization (TCO)
 
 // estrutura básica de propriedades para simplificar as chamadas
-let quantidade: int = 300000
+let quantidade: int = 3
 let composto: bool = true
 let periodo: float = 30.0
 let pagamentos: array<float> = Array.make(~length=quantidade, 0.0)

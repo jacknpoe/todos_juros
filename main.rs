@@ -11,7 +11,7 @@ mod juros;
 ///         0.7 06/06/2026: precisao agora é im i64 que é convertido em f64, Vec::with_capacity(quantidade) no construtor e push no laço
 fn main() {
     // valores para os atributos escalares
-    let quantidade: usize = 300000;
+    let quantidade: usize = 3;
     let composto: bool = true;
     let periodo: f64 = 30.0;
 

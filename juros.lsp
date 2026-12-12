@@ -2,7 +2,7 @@
 ; Versao 0.1: 13/02/2025: versao sem muito conhecimento de AutoLISP
 ;        0.2: 07/03/2025: na linha 48 verificado se iteracaoAtual = 0
 ;        0.3: 09/12/2026: adaptado de EusLisp; validações de variáveis, parâmetros e cálculos; car e cdr no lugar de nth;
-;                         geradoras de listas dinâmicas; melhorias dos comentários; Composto T
+;                         geradoras de listas dinâmicas; melhorias dos comentários; Composto T; máximo de 19991 parcelas
 
 ; inicializa as variáveis escalares globais
 (setq Quantidade 3)

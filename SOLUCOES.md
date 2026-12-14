@@ -1013,7 +1013,10 @@ This is a list of links in this repository to solutions in different dialects, o
 
 [juros.nrx](juros.nrx)
 
-### newLISP (07/03/2025) ♻️ ➰
+### newLISP (07/03/2025)
+
+**iterativa / iterative:** [jurosNLi.lsp](jurosNLi.lsp)<br>
+**recursiva / recursive:** [jurosNL.lsp](jurosNL.lsp) + ♻️ ➰
 
 [jurosNL.lsp](jurosNL.lsp)
 
@@ -1245,7 +1248,7 @@ This is a list of links in this repository to solutions in different dialects, o
 ### q (04/03/2026) 🔧 ✍️
 
 **iterativa / iterative:** [jurosqi.q](jurosqi.q)<br>
-**recursiva / recursive:**[jurosq.q](jurosq.q) + ♻️
+**recursiva / recursive:** [jurosq.q](jurosq.q) + ♻️
 
 ### Q (26/01/2026) 🔧 ✍️
 

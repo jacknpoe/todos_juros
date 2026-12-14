@@ -5,15 +5,16 @@
 ;;                         funções recursivas alteradas para permitir Tail Call Optimization (TCO)
 ;;                         estoura a pilha com 933 parcelas na pilha padrão (use a opção -s para aumentar a pilha; testado com sucesso até 5.000 parcelas)
 ;;        0.3: 25/11/2026: 'Composto true
+;;        0.4: 14/12/2026: melhorias em alguns comentários; retirado pesoTotal de acrescimoParaJuros
 
-;; Variáveis escalares
+;; Variáveis escalares globais para simplificar as chamadas
 (set 'Quantidade 3)
-(set 'Composto true)  ;; 1 = true, 0 = false
+(set 'Composto true)  ;; true, false
 (set 'Periodo 30,0)
 
 ;; função açúcar que gera a lista de pagamentos
 (define (criaPagamentos)
-  (_criaPagamentos(- Quantidade 1) '())
+  (_criaPagamentos (- Quantidade 1) '())
 )
 
 ;; função recursiva que gera a lista de pagamentos
@@ -26,18 +27,18 @@
 
 ;; função açúcar que gera a lista de pesoss
 (define (criaPesos)
-  (_criaPesos(- Quantidade 1) '())
+  (_criaPesos (- Quantidade 1) '())
 )
 
 ;; função recursiva que gera a lista de pesos
 (define (_criaPesos indice acumulador)
   (if (< indice 0)
     acumulador
-    (_criaPesos(- indice 1) (cons 1,0 acumulador))
+    (_criaPesos (- indice 1) (cons 1,0 acumulador))
   )
 )
 
-;; variáveis listas
+;; variáveis listas globais para simplificar as chamadas
 (set 'Pagamentos (criaPagamentos))
 (set 'Pesos (criaPesos))
 
@@ -50,7 +51,7 @@
 (define (_getPesoTotal pesos acumulador)
   (if (empty? pesos)
     acumulador
-    (_getPesoTotal(rest pesos) (add (first pesos) acumulador))
+    (_getPesoTotal (rest pesos) (add (first pesos) acumulador))
   )
 )
 
@@ -92,11 +93,9 @@
 
 ;; função açúcar que calcula os juros a partir do acréscimo e dados comuns (como parcelas)
 (define (acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros)
-  (let (pesoTotal (getPesoTotal))
-    (if (or (< Quantidade 1) (<= Periodo 0,0) (<= pesoTotal 0,0) (<= acrescimo 0,0) (< precisao 1) (< maxIteracoes 1) (<= maxJuros 0,0))
-      0,0
-      (_acrescimoParaJuros acrescimo (pow 0,1 precisao) maxIteracoes 0 maxJuros (div maxJuros 2,0))
-    )
+  (if (or (< Quantidade 1) (<= Periodo 0,0) (<= acrescimo 0,0) (< precisao 1) (< maxIteracoes 1) (<= maxJuros 0,0) (<= (getPesoTotal) 0,0))
+    0,0
+    (_acrescimoParaJuros acrescimo (pow 0,1 precisao) maxIteracoes 0 maxJuros (div maxJuros 2,0))
   )
 )
 
@@ -111,10 +110,10 @@
   )
 )
 
-;; calcula e guarda os resultados
+;; calcula e guarda os resultados das funções
 (set 'pesoTotal (getPesoTotal))
 (set 'acrescimoCalculado (jurosParaAcrescimo 3,0))
-(set 'jurosCalculado (acrescimoParaJuros acrescimoCalculado 15 100 50,0))
+(set 'jurosCalculado (acrescimoParaJuros acrescimoCalculado 15 65 50,0))
 
 ;; imprime os resultados
 (println "Peso total = " pesoTotal)

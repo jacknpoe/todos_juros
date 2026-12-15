@@ -603,7 +603,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 [juros.gauche.scm](juros.gauche.scm)
 
-### GDScript (08/04/2024) 💖 ✍️
+### GDScript (Godot Engine) (08/04/2024) 💖 ✍️
 
 [Juros.gd](Juros.gd)
 

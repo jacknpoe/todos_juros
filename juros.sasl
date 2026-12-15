@@ -1,0 +1,102 @@
+// Calculo dos juros, sendo que precisa de listas para isso
+// Versao: 0.1: 15/12/2026: versao feita sem muito conhecimento de SASL (sem TCO)
+// ATENCAO: essa versao rodou em SASL-rs; verifique se seu SASL tem numeros de ponto flutuante
+
+//////////////////// PARTE FORA DO DOMINIO DO PROBLEMA ////////////////////
+
+// termo menor do que epsilon e o criterio de parada das funcoes exponenciais
+def epsilon = 0.000000000000001
+
+// funcao recursiva que faz e^x via serie de Taylor
+def rExp x term n sum = if term < epsilon then sum
+                        else rExp x (term * x / n) (n + 1.0) (sum + term)
+
+def exp x = if x > 1.0 then metade * metade
+            else rExp x 1.0 1.0 0.0
+            where metade = exp (x / 2.0)
+
+// funcao recursiva que calcula o logaritmo natural (apenas termos positivos)
+def rLn y2 term n sum = if (term / n) < epsilon then 2.0 * sum
+                        else rLn y2 (term * y2) (n + 2.0) (sum + term / n)
+
+// funcao acucar que calcula o logaritmo natural
+def ln x = if (x - 1.0) < epsilon then 0.0
+           else rLn (y * y) y 1.0 0.0
+           where y = ((x - 1.0) / (x + 1.0))
+
+// funcao acucar que calcula a potencia: base ^ expoente
+def pow b e = exp (e * ln b)
+
+// cria minDiferenca a partir de precisao
+def criaMinDiferenca precisao = if precisao = 0 then 1.0
+                                else criaMinDiferenca (precisao - 1) / 10
+
+//////////////////// PARTE DO DOMINIO DO PROBLEMA ////////////////////
+
+// variaveis escalares globais para simplificar as chanmadas
+def Quantidade = 300
+def Composto = true
+def Periodo = 30.0
+
+// funcao recursiva que cria a lista Pagamentos
+def rCriaPagamentos indice = if indice > Quantidade then nil
+                             else (indice * Periodo) : (rCriaPagamentos (indice + 1))
+
+// funcao acucar que cria a lista Pagamentos
+def criaPagamentos foo = rCriaPagamentos 1
+
+// funcao recursiva que cria a lista Pagamentos
+def rCriaPesos indice = if indice > Quantidade then nil
+                        else 1.0 : (rCriaPesos (indice + 1))
+
+// funcao acucar que cria a lista Pagamentos
+def criaPesos foo = rCriaPesos 1
+
+// listas globais para simplificar as chanmadas
+def Pagamentos = criaPagamentos []
+def Pesos = criaPesos []
+
+// funcao recursiva que calcula a somatoria dos elementos em Pesos
+def rGetPesoTotal pesos = if pesos = nil then 0.0
+                          else (hd pesos) + rGetPesoTotal (tl pesos)
+
+// funcao acucar que calcula a somatoria dos elementos em Pesos
+def getPesoTotal foo = rGetPesoTotal Pesos
+
+// funcao recursiva que calcula a somatoria das amortizacoes dos juros compostos
+def rJurosCompostos juros pagamentos pesos = if pesos = nil then 0.0
+    else (hd pesos) / (pow (1.0 + juros / 100.0) ((hd pagamentos) / Periodo)) + rJurosCompostos juros (tl pagamentos) (tl pesos)
+
+// funcao recursiva que calcula a somatoria das amortizacoes dos juros simples
+def rJurosSimples juros pagamentos pesos = if pesos = nil then 0.0
+    else (hd pesos) / (1.0 + juros / 100.0 * (hd pagamentos) / Periodo) + rJurosSimples juros (tl pagamentos) (tl pesos)
+
+// funcao que calcula o acrescimo a partir dos juros e parcelas
+def jurosParaAcrescimo juros =
+    if Quantidade < 1 or Periodo <= 0.0 or juros <= 0.0 or lPesoTotal <= 0.0 then 0.0
+        else if acumulador <= 0.0 then 0.0
+            else (lPesoTotal / acumulador - 1.0) * 100.0
+    where lPesoTotal = getPesoTotal [] ;
+          acumulador = if Composto then rJurosCompostos juros Pagamentos Pesos
+                                   else rJurosSimples juros Pagamentos Pesos
+
+// funcao recursiva que calcula os juros a partir do acrescimo e parcelas
+def rAcrescimoParaJuros acrescimo minDiferenca iteracao minJuros maxJuros medJuros =
+    if iteracao <= 0 or (maxJuros - minJuros) <= minDiferenca then medJuros
+        else if jurosParaAcrescimo medJuros < acrescimo
+            then rAcrescimoParaJuros acrescimo minDiferenca (iteracao - 1) medJuros maxJuros ((medJuros + maxJuros) / 2.0)
+            else rAcrescimoParaJuros acrescimo minDiferenca (iteracao - 1) minJuros medJuros ((minJuros + medJuros) / 2.0)
+
+// funcao acucar que calcula os juros a partir do acrescimo e parcelas
+def acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros =
+    if Quantidade < 1 or Periodo <= 0.0 or acrescimo <= 0.0 or precisao < 1 or maxIteracoes < 1 or maxJuros <= 0.0 or (getPesoTotal []) <= 0.0 then 0.0
+        else rAcrescimoParaJuros acrescimo (criaMinDiferenca precisao) maxIteracoes 0.0 maxJuros (maxJuros / 2.0)
+
+// calcula e guarda os resultados das funcoes
+def pesoTotal = getPesoTotal []
+def acrescimoCalculado = jurosParaAcrescimo 3.0
+def jurosCalculado = acrescimoParaJuros acrescimoCalculado 15 65 50.0
+
+// imprime os resultados
+.
+[pesoTotal, acrescimoCalculado, jurosCalculado]

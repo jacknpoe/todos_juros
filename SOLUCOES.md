@@ -64,7 +64,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 <br>
 
-# SOLUÇÕES / SOLUTIONS (429)
+# SOLUÇÕES / SOLUTIONS (430)
 
 ### 11l (14/03/2026) 🚀 ✍️
 
@@ -1408,6 +1408,10 @@ This is a list of links in this repository to solutions in different dialects, o
 ### Sapphire (foxzyt) (06/05/2026) 📈
 
 [jurossap.sp](jurossap.sp)
+
+### SASL (15/12/2026) 🏛️ 💡 ♻️ 📈 ✍️
+
+[juros.sasl](juros.sasl)
 
 ### Sather (28/04/2026) 🚀
 

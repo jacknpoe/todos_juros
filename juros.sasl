@@ -34,7 +34,7 @@ def criaMinDiferenca precisao = if precisao = 0 then 1.0
 //////////////////// PARTE DO DOMINIO DO PROBLEMA ////////////////////
 
 // variaveis escalares globais para simplificar as chanmadas
-def Quantidade = 300
+def Quantidade = 3
 def Composto = true
 def Periodo = 30.0
 
@@ -99,4 +99,4 @@ def jurosCalculado = acrescimoParaJuros acrescimoCalculado 15 65 50.0
 
 // imprime os resultados
 .
-[pesoTotal, acrescimoCalculado, jurosCalculado]
+[["Peso total:", pesoTotal], ["Acrescimo:", acrescimoCalculado], ["Juros:", jurosCalculado]]

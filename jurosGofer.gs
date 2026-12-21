@@ -55,9 +55,11 @@ rJurosSimples juros (hpag:tpag) (hpes:tpes) = hpes / (1.0 + (juros / 100.0) * (h
 -- função que calcula o acréscimo a partir dos juros e parcelas
 jurosParaAcrescimo :: Float -> Float
 jurosParaAcrescimo juros =
-    let pesoTotal = getPesoTotal ()
+    let pesoTotal :: Float
+        pesoTotal = getPesoTotal ()
     in if quantidade < 1 || periodo <= 0.0 || juros <= 0.0 || pesoTotal <= 0.0 then 0.0
-        else let acumulador = if composto then rJurosCompostos juros pagamentos pesos
+        else let acumulador :: Float
+                 acumulador = if composto then rJurosCompostos juros pagamentos pesos
                                           else rJurosSimples juros pagamentos pesos
             in if acumulador <= 0.0 then 0.0
                 else (pesoTotal / acumulador - 1.0) * 100.0

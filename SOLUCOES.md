@@ -64,7 +64,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 <br>
 
-# SOLUÇÕES / SOLUTIONS (430)
+# SOLUÇÕES / SOLUTIONS (431)
 
 ### 11l (14/03/2026) 🚀 ✍️
 
@@ -635,6 +635,10 @@ This is a list of links in this repository to solutions in different dialects, o
 ### GObject (21/04/2026) 🔧 ✍️
 
 [jurosgo.c](jurosgo.c)
+
+### Gofer (20/12/2026) 🏛️ 💡 ♻️
+
+[jurosGofer.gs](jurosGofer.gs)
 
 ### Golo (03/06/2024)
 

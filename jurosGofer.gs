@@ -4,8 +4,11 @@
 -- a versão 1.02 (2.30a) do compilador Gofer dá os seguintes erros, de acordo com a quantidade de parcelas: precisão ruim, divisão por zero e falha de segmentação
 
 -- variáveis escalares globais para simplificar as chamadas
+quantidade :: Int
 quantidade = 3
+composto :: Bool
 composto = True
+periodo :: Float
 periodo = 30.0
 
 -- função recursiva que cria a lista pagamentos
@@ -25,7 +28,9 @@ geraPesos :: () -> [Float]
 geraPesos () = rGeraPesos 1
 
 -- listas globais para simplificar as chamadas
+pagamentos :: [Float]
 pagamentos = geraPagamentos ()
+pesos :: [Float]
 pesos = geraPesos ()
 
 -- função recursiva que calcula a somatória da lista pesos
@@ -72,8 +77,11 @@ acrescimoParaJuros acrescimo precisao maxIteracoes maxJuros =
         else rAcrescimoParaJuros acrescimo (exp(log(0.1) * fromInteger precisao)) maxIteracoes 0.0 maxJuros (maxJuros / 2.0)
 
 -- calcula e guarda os retornos das funções
+pesoTotal :: Float
 pesoTotal = getPesoTotal ()
+acrescimoCalculado :: Float
 acrescimoCalculado = jurosParaAcrescimo 3.0
+jurosCalculado :: Float
 jurosCalculado = acrescimoParaJuros acrescimoCalculado 15 65 50.0
 
 -- imprime os resultados

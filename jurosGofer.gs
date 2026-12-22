@@ -1,13 +1,12 @@
 -- Cálculo dos juros, sendo que precisa de listas para isso
 -- Versão 0.1: 20/12/2026: versão feita sem muito conhecimento de Gofer
 --                         foi tentada uma outra versão, com as recursões em posição de cauda, mas ela gera erro de Garbagge Collection antes dessa versão
--- a versão 1.02 (2.30a) do compilador Gofer dá os seguintes erros, de acordo com a quantidade de parcelas: precisão ruim, divisão por zero e falha de segmentação
 
 -- variáveis escalares globais para simplificar as chamadas
 quantidade :: Int
 quantidade = 3
 composto :: Bool
-composto = True
+composto = True  -- True, False
 periodo :: Float
 periodo = 30.0
 

@@ -64,7 +64,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 <br>
 
-# SOLUÇÕES / SOLUTIONS (431)
+# SOLUÇÕES / SOLUTIONS (432)
 
 ### 11l (14/03/2026) 🚀 ✍️
 
@@ -846,6 +846,11 @@ This is a list of links in this repository to solutions in different dialects, o
 ### Lingo (13/03/2025) 🧠 🏛️ 🔧 💡 💖 ✍️
 
 [juros.lg4](juros.lg4)
+
+### Lisp 1.5 (Lamedh) (23/12/2026) 🧠 🏛️ 🔧 💡 ✍️
+
+**iterativa / iterative:** [jurosi.1.5.lsp](jurosi.1.5.lsp)<br>
+**recursiva / recursive:** [juros.1.5.lsp](juros.1.5.lsp) + ♻️ ➰
 
 ### LiveCode (12/02/2025) 🔧 💡 💖 ✍️
 

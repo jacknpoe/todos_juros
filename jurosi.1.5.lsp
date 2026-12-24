@@ -1,9 +1,10 @@
 ;; Cálculo dos juros, sendo que precisa de listas para isso
 ;; Versão 0.1: 22/12/2026: versão sem muito conhecimento de Lamedh Lisp 1.5
 ;;        0.2: 23/12/2026: versão iterativa
+;; a versão para MacLisp dessa solução roda em Lamedh, mas usa DEFUN que não é padrão Lisp 1.5
 
 ;; variáveis escalares globais para simplificar chamadas
-(SETQ Quantidade 300000)
+(SETQ Quantidade 3)
 (SETQ Composto T)  ;; T = true, NIL = false (em Lamedh Lisp, pode ter que ser alterado para F em outras implementações)
 (SETQ Periodo 30.0)
 
@@ -18,7 +19,7 @@
     (SETQ indice (ADD1 indice))
     (GO INICIO)
   )
-) )) )
+))))
 
 ;; função que cria a lista Pesos
 (DEFINE ((criaPesos (LAMBDA NIL
@@ -31,7 +32,7 @@
     (SETQ indice (ADD1 indice))
     (GO INICIO)
   )
-) )) )
+))))
 
 ;; listas globais para simplificar chamadas
 (SETQ Pagamentos (criaPagamentos))
@@ -48,7 +49,7 @@
     (SETQ tPesos (CDR tPesos))
     (GO INICIO)
   )
-) )) )
+))))
 
 ;; função que calcula a somatória das amortizações dos juros compostos
 (DEFINE ((jurosCompostos (LAMBDA (juros)
@@ -63,7 +64,7 @@
     (SETQ tPesos (CDR tPesos))
     (GO INICIO)
   )
-) )) )
+))))
 
 ;; função que calcula a somatória das amortizações dos juros simples
 (DEFINE ((jurosSimples (LAMBDA (juros)
@@ -78,7 +79,7 @@
     (SETQ tPesos (CDR tPesos))
     (GO INICIO)
   )
-) )) )
+))))
 
 ;; função que calcula o acréscimo a partir dos juros e parcelas
 (DEFINE ((jurosParaAcrescimo (LAMBDA (juros)

@@ -64,7 +64,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 <br>
 
-# SOLUÇÕES / SOLUTIONS (432)
+# SOLUÇÕES / SOLUTIONS (433)
 
 ### 11l (14/03/2026) 🚀 ✍️
 
@@ -847,7 +847,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 [juros.lg4](juros.lg4)
 
-### Lisp 1.5 (Lamedh) (23/12/2026) 🧠 🏛️ 🔧 💡 ✍️
+### Lisp 1.5 (Lamedh) (23/12/2026) 🧠 🏛️ 🔧 💡 💖 ✍️
 
 **iterativa / iterative:** [jurosi.1.5.lsp](jurosi.1.5.lsp)<br>
 **recursiva / recursive:** [juros.1.5.lsp](juros.1.5.lsp) + ♻️ ➰
@@ -881,6 +881,11 @@ This is a list of links in this repository to solutions in different dialects, o
 
 [juros.lua](juros.lua)
 
+### MacLisp (24/12/2026) 🧠 🏛️ 🔧 💡 💖 ✍️
+
+**iterativa / iterative:** [JUROSI.MCL](JUROSI.MCL)<br>
+**recursiva / recursive:** [JUROS.MCL](JUROS.MCL) + ♻️
+
 ### Magma (10/03/2025)
 
 [juros.magma](juros.magma)
@@ -888,7 +893,6 @@ This is a list of links in this repository to solutions in different dialects, o
 ### MakeCode Arcade 🧠 🚀 🏛️ 🔧 💡 💖 ✍️
 
 [Juros](https://arcade.makecode.com/S46829-97315-00721-56883)
-
 
 ### Maple (27/06/2026) 🧠
 

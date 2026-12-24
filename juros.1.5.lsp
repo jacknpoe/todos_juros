@@ -1,6 +1,7 @@
 ;; Cálculo dos juros, sendo que precisa de listas para isso
 ;; Versão 0.1: 22/12/2026: versão sem muito conhecimento de Lamedh Lisp 1.5
 ;;        0.2: 23/12/2026: funções recursivas com recursões em posição de cauda para permitir Tail Call Optimization (TCO) com ajuda do ChatGPT
+;; a versão para MacLisp dessa solução roda em Lamedh, mas usa DEFUN que não é padrão Lisp 1.5
 
 ;; variáveis escalares globais para simplificar chamadas
 (SETQ Quantidade 3)
@@ -13,7 +14,7 @@
     ((> indice Quantidade) acumulador)
     (T (rCriaPagamentos (ADD1 indice) (CONS (TIMES indice Periodo) acumulador)))
   )
-) )) )
+))))
 
 ;; função açúcar que cria a lista Pagamentos
 (DEFINE ((criaPagamentos (LAMBDA NIL (rCriaPagamentos 1 NIL) ) )) )
@@ -24,7 +25,7 @@
     ((> indice Quantidade) acumulador)
     (T (rCriaPesos (ADD1 indice) (CONS 1.0 acumulador)))
   )
-) )) )
+))))
 
 ;; função açúcar que cria a lista Pesos
 (DEFINE ((criaPesos (LAMBDA NIL (rCriaPesos 1 NIL) ) )) )

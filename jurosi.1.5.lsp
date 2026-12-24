@@ -74,7 +74,7 @@
     (SETQ tPesos Pesos)
   INICIO
     (COND ((NULL tPesos) (RETURN acumulador)))
-    (SETQ acumulador (PLUS acumulador (QUOTIENT (CAR tPesos) (PLUS 1.0 (TIMES (QUOTIENT juros 100.0) (QUOTIENT (CAR tPagamentos) Periodo))))))
+    (SETQ acumulador (PLUS acumulador (QUOTIENT (CAR tPesos) (ADD1 (TIMES (QUOTIENT juros 100.0) (QUOTIENT (CAR tPagamentos) Periodo))))))
     (SETQ tPagamentos (CDR tPagamentos))
     (SETQ tPesos (CDR tPesos))
     (GO INICIO)

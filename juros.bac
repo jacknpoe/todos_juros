@@ -9,7 +9,7 @@ Composto = TRUE
 Periodo = 30.0
 DECLARE Pagamentos, Pesos TYPE FLOATING ARRAY Quantidade
 
-' inicializa os elementos dos array Pagamentos e Pesos
+' inicializa os elementos dos arrays Pagamentos e Pesos
 DECLARE indice TYPE NUMBER
 FOR indice = 0 TO Quantidade - 1
     Pagamentos[indice] = (indice + 1) * Periodo
@@ -53,7 +53,6 @@ END FUNCTION
 FUNCTION acrescimoParaJuros(FLOATING acrescimo, NUMBER precisao, NUMBER maxIteracoes, FLOATING maxJuros) TYPE FLOATING
     LOCAL lPesoTotal, minJuros, medJuros, minDiferenca TYPE FLOATING
     LOCAL iteracao TYPE NUMBER
-    maxJuros = 4.0
     lPesoTotal = getPesoTotal()
     IF Quantidade < 1 OR Periodo <= 0.0 OR lPesoTotal <= 0.0 OR acrescimo <= 0.0 OR precisao < 1 OR maxIteracoes < 1 OR maxJuros <= 0.0 THEN
         RETURN 0.0

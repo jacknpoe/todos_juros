@@ -64,7 +64,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 <br>
 
-# SOLUÇÕES / SOLUTIONS (433)
+# SOLUÇÕES / SOLUTIONS (434)
 
 ### 11l (14/03/2026) 🚀 ✍️
 
@@ -183,6 +183,10 @@ This is a list of links in this repository to solutions in different dialects, o
 ### B4X (10/02/2025)
 
 [Juros.b4j](Juros.b4j)
+
+### BaCon (25/12/2026) 🧠 🚀 🏛️
+
+[juros.bac](juros.bac)
 
 ### Ballerina (25/06/2024)
 
@@ -796,7 +800,7 @@ This is a list of links in this repository to solutions in different dialects, o
 **iterativa / iterative:** [jurosi.k](jurosi.k)<br>
 **recursiva / recursive:** [juros.k](juros.k) + ♻️
 
-### Kaya-BASIC (12/04/2026) 🚀
+### Kaya-BASIC (12/04/2026) 🧠 🚀
 
 [juroskb.bas](juroskb.bas)
 

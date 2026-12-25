@@ -1,0 +1,87 @@
+' Cálculo dos juros, sendo que precisa de arrays para isso
+' Versão 0.1: 25/12/2026: versão sem muito conhecimento de BaCon
+
+' variáveis globais para simplificar as chamadas
+DECLARE Quantidade, Composto TYPE NUMBER
+DECLARE Periodo TYPE FLOATING
+Quantidade = 3
+Composto = TRUE
+Periodo = 30.0
+DECLARE Pagamentos, Pesos TYPE FLOATING ARRAY Quantidade
+
+' inicializa os elementos dos array Pagamentos e Pesos
+DECLARE indice TYPE NUMBER
+FOR indice = 0 TO Quantidade - 1
+    Pagamentos[indice] = (indice + 1) * Periodo
+    Pesos[indice] = 1.0
+NEXT
+
+' calcula a somatória dos elementos do array Pesos
+FUNCTION getPesoTotal TYPE FLOATING
+    LOCAL acumulador TYPE FLOATING
+    LOCAL lIndice TYPE NUMBER
+    acumulador = 0.0
+    FOR lIndice = 0 TO Quantidade - 1
+        acumulador = acumulador + Pesos[lIndice]
+    NEXT
+    RETURN acumulador
+END FUNCTION
+
+' calcula o acréscimo a partir dos juros e parcelas 
+FUNCTION jurosParaAcrescimo(FLOATING juros) TYPE FLOATING
+    LOCAL acumulador, lPesoTotal TYPE FLOATING
+    LOCAL lIndice TYPE NUMBER
+    lPesoTotal = getPesoTotal()
+    IF Quantidade < 1 OR Periodo <= 0.0 OR lPesoTotal <= 0.0 OR juros <= 0.0 THEN
+        RETURN 0.0
+    END IF
+    acumulador = 0.0
+    FOR lIndice = 0 TO Quantidade - 1
+        IF Composto THEN
+            acumulador = acumulador + Pesos[lIndice] / POW(1.0 + juros / 100.0, Pagamentos[lIndice] / Periodo)
+        ELSE
+            acumulador = acumulador + Pesos[lIndice] / (1.0 + juros / 100.0 * Pagamentos[lIndice] / Periodo)
+        END IF
+    NEXT
+    IF acumulador <= 0.0 THEN
+        RETURN 0.0
+    END IF
+    RETURN (lPesoTotal / acumulador - 1.0) * 100.0
+END FUNCTION
+
+' calcula os juros a partir do acréscimo e parcelas
+FUNCTION acrescimoParaJuros(FLOATING acrescimo, NUMBER precisao, NUMBER maxIteracoes, FLOATING maxJuros) TYPE FLOATING
+    LOCAL lPesoTotal, minJuros, medJuros, minDiferenca TYPE FLOATING
+    LOCAL iteracao TYPE NUMBER
+    maxJuros = 4.0
+    lPesoTotal = getPesoTotal()
+    IF Quantidade < 1 OR Periodo <= 0.0 OR lPesoTotal <= 0.0 OR acrescimo <= 0.0 OR precisao < 1 OR maxIteracoes < 1 OR maxJuros <= 0.0 THEN
+        RETURN 0.0
+    END IF
+    minJuros = 0.0
+    medJuros = maxJuros / 2.0
+    minDiferenca = POW(0.1, precisao)
+    FOR iteracao = 1 TO maxIteracoes
+        IF maxJuros - minJuros <= minDiferenca THEN
+            RETURN medJuros
+        END IF
+        IF jurosParaAcrescimo(medJuros) < acrescimo THEN
+            minJuros = medJuros
+        ELSE
+            maxJuros = medJuros
+        END IF
+        medJuros = (minJuros + maxJuros) / 2.0
+    NEXT
+    RETURN medJuros
+END FUNCTION
+
+' calcula e guarda os retornos das funções
+DECLARE pesoTotal, acrescimoCalculado, jurosCalculado TYPE FLOATING
+pesoTotal = getPesoTotal()
+acrescimoCalculado = jurosParaAcrescimo(3.0)
+jurosCalculado = acrescimoParaJuros(acrescimoCalculado, 15, 65, 50.0)
+
+' imprime os resultados
+PRINT pesoTotal FORMAT "Peso total = %0.15f\n"
+PRINT acrescimoCalculado FORMAT "Acréscimo = %0.15f\n"
+PRINT jurosCalculado FORMAT "Juros = %0.15f\n"

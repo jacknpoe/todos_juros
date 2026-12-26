@@ -64,7 +64,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 <br>
 
-# SOLUÇÕES / SOLUTIONS (434)
+# SOLUÇÕES / SOLUTIONS (435)
 
 ### 11l (14/03/2026) 🚀 ✍️
 
@@ -231,6 +231,10 @@ This is a list of links in this repository to solutions in different dialects, o
 ### Blade (08/05/2026) 🚀
 
 [jurosblade.b](jurosblade.b)
+
+### Blassic (25/12/2026)
+
+[JUROSBLA.BAS](JUROSBLA.BAS)
 
 ### Blitz3D (20/04/2025)
 

@@ -206,7 +206,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 ### BASIC09 (27/12/2026) 🧠 🚀 🏛️ 🔧 ✍️
 
-**arrays:** [juros.b09](juros.b09)
+**arrays:** [juros.b09](juros.b09)<br>
 **função / function:** [jurosf.b09](jurosf.b09)
 
 ### BASIC21 (14/11/2026) 🔧

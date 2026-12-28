@@ -64,7 +64,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 <br>
 
-# SOLUÇÕES / SOLUTIONS (435)
+# SOLUÇÕES / SOLUTIONS (436)
 
 ### 11l (14/03/2026) 🚀 ✍️
 
@@ -203,6 +203,11 @@ This is a list of links in this repository to solutions in different dialects, o
 ### BASIC-256 (08/04/2025)
 
 [juros.kbs](juros.kbs)
+
+### BASIC09 (27/12/2026) 🧠 🚀 🏛️ 🔧 ✍️
+
+**arrays:** [juros.b09](juros.b09)
+**função / function:** [jurosf.b09](jurosf.b09)
 
 ### BASIC21 (14/11/2026) 🔧
 

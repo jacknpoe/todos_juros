@@ -1,0 +1,92 @@
+REM Cálculo dos juros, sendo que precisa de arrays
+REM Versão: 0.1: 27/12/2026: versão com função no lugar de arrays, sem muito conhecimento de BASIC09
+
+PROCEDURE Juros
+  REM variáveis sobre o parcelamento
+  DIM Composto: INTEGER
+  DIM Quantidade, Periodo, Pagamento, Peso: REAL
+
+  REM inicializa as variáveis escalares
+  Quantidade := 300000.0
+  Composto := TRUE
+  Periodo := 30.0
+
+  REM os "parâmetros", variáveis e "retornos" das sub-rotinas precisam ser criados antes de qualquer GOSUB
+  DIM indice, pesoTotal, acrescimoCalculado, jurosCalculado, juros, acrescimo, maxJuros, acumulador, minJuros, minDiferenca: REAL
+  DIM precisao, maxIteracoes, iteracao: INTEGER;
+
+  REM calcula e imprime o peso total
+  GOSUB 500
+  PRINT USING "'Peso total =',R23.15", pesoTotal
+
+  REM calcula e imprime o acréscimo
+  juros := 3.0
+  GOSUB 1000
+  PRINT USING "'Acréscimo =',R23.15", acrescimoCalculado
+
+  REM calcula e imprime os juros
+  acrescimo := acrescimoCalculado
+  precisao := 15
+  maxIteracoes := 65
+  maxJuros := 50.0
+  GOSUB 1500
+  PRINT USING "'Juros =',R22.15", jurosCalculado
+END
+
+REM calcula os valores para Pagamentos e Pesos, baseados em indice
+400 Pagamento := indice * Periodo
+Peso := 1.0
+RETURN
+
+REM sub-rotina que calcula a somatória dos elementos no array Pesos
+500 pesoTotal := 0.0
+FOR indice := 1.0 TO Quantidade
+  GOSUB 400
+  pesoTotal := pesoTotal + Peso
+NEXT
+RETURN
+
+REM sub-rotina que calcula o acréscimo a partir dos juros e parcelas
+1000 acrescimoCalculado := 0.0
+GOSUB 500
+IF Quantidade < 1 OR Periodo <= 0.0 OR juros <= 0.0 OR pesoTotal <= 0.0 THEN
+  RETURN
+ENDIF
+acumulador := 0.0
+FOR indice := 1.0 TO Quantidade
+  GOSUB 400
+  IF Composto THEN
+    acumulador := acumulador + Peso / (1.0 + juros / 100.0) ^ (Pagamento / Periodo)
+  ELSE
+    acumulador := acumulador + Peso / (1.0 + juros / 100.0 * Pagamento / Periodo)
+  ENDIF
+NEXT
+IF acumulador <= 0.0 THEN
+  RETURN
+ENDIF
+acrescimoCalculado := (pesoTotal / acumulador - 1.0) * 100
+RETURN
+
+REM sub-rotina que calcula os juros a partir do acréscimo e parcelas
+1500 jurosCalculado := 0.0
+GOSUB 500
+IF Quantidade < 1 OR Periodo <= 0.0 OR acrescimo <= 0.0 OR precisao < 1 OR maxIteracoes < 1 OR maxJuros <= 0.0 OR pesoTotal <= 0.0 THEN
+  RETURN
+ENDIF
+minJuros := 0.0
+jurosCalculado := maxJuros / 2.0
+minDiferenca := 0.1 ^ precisao
+FOR iteracao := 1 TO maxIteracoes
+  IF maxJuros - minJuros <= minDiferenca THEN
+    RETURN
+  ENDIF
+  juros := jurosCalculado
+  GOSUB 1000
+  IF acrescimoCalculado < acrescimo THEN
+    minJuros := jurosCalculado
+  ELSE
+    maxJuros := jurosCalculado
+  ENDIF
+  jurosCalculado := (minJuros + maxJuros) / 2.0
+NEXT
+RETURN

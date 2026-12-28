@@ -7,7 +7,7 @@ PROCEDURE Juros
   DIM Quantidade, Periodo, Pagamento, Peso: REAL
 
   REM inicializa as variáveis escalares
-  Quantidade := 300000.0
+  Quantidade := 3.0
   Composto := TRUE
   Periodo := 30.0
 

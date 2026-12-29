@@ -64,7 +64,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 <br>
 
-# SOLUÇÕES / SOLUTIONS (436)
+# SOLUÇÕES / SOLUTIONS (437)
 
 ### 11l (14/03/2026) 🚀 ✍️
 
@@ -399,6 +399,10 @@ This is a list of links in this repository to solutions in different dialects, o
 ### D (22/05/2024)
 
 [juros.d](juros.d)
+
+### DAI BASIC (29/12/2026)
+
+[0.sta](0.sta)
 
 ### DarkBASIC (11/04/2025)
 

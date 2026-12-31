@@ -64,7 +64,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 <br>
 
-# SOLUÇÕES / SOLUTIONS (437)
+# SOLUÇÕES / SOLUTIONS (438)
 
 ### 11l (14/03/2026) 🚀 ✍️
 
@@ -574,6 +574,10 @@ This is a list of links in this repository to solutions in different dialects, o
 ### FreeBASIC (22/02/2025) 🚀
 
 [jurosFB.bas](jurosFB.bas)
+
+### Freedom BASIC (31/12/2026)
+
+[juros.f.b.bas](juros.f.b.bas)
 
 ### FreeMat (02/04/2025)
 

@@ -64,7 +64,7 @@ This is a list of links in this repository to solutions in different dialects, o
 
 <br>
 
-# SOLUÇÕES / SOLUTIONS (438)
+# SOLUÇÕES / SOLUTIONS (439)
 
 ### 11l (14/03/2026) 🚀 ✍️
 
@@ -88,6 +88,10 @@ This is a list of links in this repository to solutions in different dialects, o
 [juros.adb](juros.adb)<br>
 [juros.ads](juros.ads)<br>
 [testajuros.adb](testajuros.adb)
+
+### AdaLogic BASIC (01/01/2027) 🚀
+
+[juros.alb](juros.alb)
 
 ### Agora (26/06/2026)
 

@@ -1,0 +1,106 @@
+-- Cálculo dos juros, sendo que precisa de arrays para isso
+-- Versão 0.1: 01/01/2027: versão feita sem muito conhecimento de AdaLogic BASIC
+
+BEGIN
+    VERSION 0.1
+
+    -- função que converte um número valor em uma string com precisao dígitos
+    FUNCTION converte(valor as REAL, precisao AS I8) AS STRING
+        LET calculado AS I64 = valor * 10 ^ precisao + 0.5
+        LET atual AS I8 = 0
+        LET acumulado AS STRING = ""
+        WHILE calculado > 0 OR atual <= precisao
+            LET acumulado = (calculado MOD 10) | acumulado
+            LET atual = atual + 1
+            IF atual = precisao THEN
+                LET acumulado = "." | acumulado
+            END IF
+            LET calculado = calculado / 10
+        END WHILE
+        RETURN acumulado
+    END FUNCTION
+
+    -- guarda o timer do início
+    -- LET inicio AS REAL = TIMER()
+
+    -- variáveis globais para simplificar as chamadas
+    LET Quantidade AS I32 = 3
+    LET Composto AS BOOL = TRUE
+    LET Periodo AS REAL = 30.0
+    STRICT Pagamentos[3] AS REAL  -- aparentemente nem variáveis nem constantes funcionam para criar arrays
+    STRICT Pesos[3] AS REAL
+
+    -- inicializa os elementos dos arrays Pagamentos e Pesos
+    FOR indice = 1 TO Quantidade THEN
+        LET Pagamentos[indice] = indice * Periodo
+        LET Pesos[indice] = 1.0
+    END FOR
+
+    -- função que calcula a somatória dos elementos do array Pesos
+    FUNCTION getPesoTotal() AS REAL
+        LET acumulador AS REAL = 0.0
+        FOR indice = 1 TO Quantidade THEN
+            LET acumulador = acumulador + Pesos[indice]
+        END FOR
+        RETURN acumulador
+    END FUNCTION
+
+    -- função que calcula o acréscimo a partir dos juros e parcelas
+    FUNCTION jurosParaAcrescimo(juros AS REAL) AS REAL
+        LET pesoTotal AS REAL = getPesoTotal()
+        IF Quantidade < 1 OR Periodo <= 0.0 OR juros <= 0.0 OR pesoTotal <= 0.0 THEN
+            RETURN 0.0
+        END IF
+        LET acumulador AS REAL = 0.0
+        FOR indice = 1 TO Quantidade THEN
+            IF Composto THEN
+                LET acumulador = acumulador + Pesos[indice] / (1.0 + juros / 100.0) ^ (Pagamentos[indice] / Periodo)
+            ELSE
+                LET acumulador = acumulador + Pesos[indice] / (1.0 + juros / 100.0 * Pagamentos[indice] / Periodo)
+            END IF
+        END FOR
+        IF acumulador <= 0.0 THEN
+            RETURN 0.0
+        END IF
+        RETURN (pesoTotal / acumulador - 1.0) * 100.0
+    END FUNCTION
+
+    -- função que calcula os juros a partir do acréscimo e parcelas
+    FUNCTION acrescimoParaJuros(acrescimo AS REAL, precisao AS I8, maxIteracoes AS I16, maxJuros AS REAL) AS REAL
+        LET pesoTotal AS REAL = getPesoTotal()
+        IF Quantidade < 1 OR Periodo <= 0.0 OR acrescimo <= 0.0 OR pesoTotal <= 0.0 OR precisao < 1 OR maxIteracoes < 1 OR maxJuros <= 0.0 THEN
+            RETURN 0.0
+        END IF
+        LET minJuros AS REAL = 0.0
+        LET medJuros AS REAL = maxJuros / 2.0
+        LET minDiferenca AS REAL = 0.1 ^ precisao
+        FOR iteracao = 1 TO maxIteracoes THEN
+            IF maxJuros - minJuros <= minDiferenca THEN
+                RETURN medJuros
+            END IF
+            IF jurosParaAcrescimo(medJuros) < acrescimo THEN
+                minJuros = medJuros
+            ELSE
+                maxJuros = medJuros
+            END IF
+            medJuros = (minJuros + maxJuros) / 2.0
+        END FOR
+        RETURN medJuros
+    END FUNCTION
+
+    -- calcula e guarda os resultados das funções
+    LET pesoTotal AS REAL = getPesoTotal()
+    LET acrescimoCalculado AS REAL = jurosParaAcrescimo(3.0)
+    LET jurosCalculado AS REAL = acrescimoParaJuros(acrescimoCalculado, 15, 65, 50.0)
+
+    -- imprime os resultados
+    PRINT "Peso total = " | converte(pesoTotal, 15)
+    PRINT "Acréscimo = " | converte(acrescimoCalculado, 15)
+    PRINT "Juros = " | converte(jurosCalculado, 15)
+
+    -- guarda o timer do fim
+    -- LET fim AS REAL = TIMER()
+
+    -- imprime a diferença no tempo
+    -- PRINT "Tempo = " | converte(fim-inicio, 15)
+END
